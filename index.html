@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniQR • SafeLane QR — Vehicle Alert</title>
+  <title>OmniQR — Vehicle Safety &amp; Instant Alert</title>
   <style>
     :root {
       --bg: #0b192c;
-      --card: #13263f;
-      --card-2: #182f4e;
+      --card: #142842;
       --accent: #00adb5;
       --accent-hover: #009299;
       --text: #ffffff;
       --muted: #9fb0c7;
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.08);
       --ok: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
+      --shield-bg: rgba(0, 173, 181, 0.1);
     }
 
     * {
@@ -32,12 +31,12 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 20px 14px 40px;
+      padding: 20px 14px;
     }
 
     .app {
       width: 100%;
-      max-width: 440px;
+      max-width: 430px;
     }
 
     .header {
@@ -46,30 +45,30 @@
     }
 
     .logo {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       margin: 0 auto 10px;
-      border-radius: 15px;
+      border-radius: 14px;
       background: rgba(0, 173, 181, 0.16);
       border: 1px solid rgba(0, 173, 181, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 25px;
+      font-size: 24px;
     }
 
     .brand {
       font-size: 22px;
       font-weight: 700;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
     }
 
     .sub {
       font-size: 11px;
       color: var(--accent);
-      letter-spacing: 1.3px;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
-      margin-top: 4px;
+      margin-top: 3px;
       font-weight: 600;
     }
 
@@ -91,7 +90,6 @@
     .tag-id {
       font-size: 15px;
       font-weight: 700;
-      word-break: break-word;
     }
 
     .status-pill {
@@ -100,11 +98,11 @@
       gap: 6px;
       font-size: 12px;
       color: var(--ok);
-      margin-top: 5px;
+      margin-top: 4px;
       font-weight: 600;
     }
 
-    .status-pill.warn {
+    .status-pill.missing {
       color: var(--warn);
     }
 
@@ -112,8 +110,28 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: currentColor;
+      background: var(--ok);
       flex-shrink: 0;
+    }
+
+    .status-pill.missing .dot {
+      background: var(--warn);
+    }
+
+    .missing-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .missing-banner.show {
+      display: block;
     }
 
     .label {
@@ -145,117 +163,191 @@
       margin-bottom: 14px;
     }
 
-    button.opt-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 13px 14px;
-      border-radius: 12px;
+    .options-list.locked {
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    button, a.reg-btn {
       cursor: pointer;
-      font-size: 14px;
+      border: none;
+      border-radius: 12px;
       font-weight: 600;
       transition: 0.15s ease;
+      text-decoration: none;
     }
 
-    button.opt-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: rgba(0, 173, 181, 0.14);
-    }
-
-    button.opt-btn:disabled {
+    button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    button:active, a.reg-btn:active {
+      transform: scale(0.99);
+    }
+
+    .opt-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      font-size: 12.5px;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(0, 173, 181, 0.12);
     }
 
     .opt-sub {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
       font-weight: 400;
-      color: var(--muted);
-      margin-top: 3px;
-      line-height: 1.35;
-    }
-
-    .note-box {
-      margin-bottom: 14px;
-    }
-
-    .note-box label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .note-box input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0d1d32;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-    }
-
-    .note-box input:focus {
-      border-color: var(--accent);
+      margin-top: 2px;
     }
 
     .privacy-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
+      background: var(--shield-bg);
+      border: 1px solid rgba(0, 173, 181, 0.35);
       border-radius: 12px;
       padding: 12px;
       font-size: 12px;
-      color: var(--muted);
       line-height: 1.45;
+      color: #dce8f5;
     }
 
     .privacy-box strong {
+      color: #5eead4;
       display: block;
-      color: var(--text);
       margin-bottom: 3px;
     }
 
-    .lock-banner {
-      display: none;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      line-height: 1.4;
+    .owner-strip {
+      background: rgba(20, 40, 66, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 12px;
+    }
+
+    .owner-copy {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .owner-copy strong {
+      display: block;
+      color: var(--text);
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .reg-btn {
+      flex-shrink: 0;
+      padding: 9px 12px;
+      background: rgba(0, 173, 181, 0.14);
+      border: 1px solid rgba(0, 173, 181, 0.45);
+      color: #5eead4;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .reg-btn:hover {
+      background: rgba(0, 173, 181, 0.24);
     }
 
     .footer {
       text-align: center;
       font-size: 11px;
       color: var(--muted);
-      margin-top: 10px;
+      margin-top: 6px;
       line-height: 1.5;
     }
 
-    .toast {
+    .center-backdrop {
       position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: 92vw;
-      background: #0f2b47;
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.4;
+      inset: 0;
+      background: rgba(5, 12, 22, 0.42);
+      backdrop-filter: blur(2px);
       display: none;
-      z-index: 99;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 200;
+    }
+
+    .center-backdrop.show {
+      display: flex;
+    }
+
+    .center-modal {
+      width: 100%;
+      max-width: 356px;
+      background: #142842;
+      border: 1px solid rgba(0, 173, 181, 0.65);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58);
+    }
+
+    .center-brand {
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .center-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .center-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .center-msg {
+      font-size: 13px;
+      color: #d3e0ef;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .center-lock-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #5eead4;
+      background: rgba(0, 173, 181, 0.14);
+      border: 1px solid rgba(0, 173, 181, 0.35);
+      border-radius: 10px;
+      padding: 7px 12px;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -263,69 +355,81 @@
   <main class="app">
     <header class="header">
       <div class="logo">🛡️</div>
-      <div class="brand">OmniQR • SafeLane QR</div>
-      <div class="sub">Vehicle Safety &amp; Instant Alert</div>
+      <div class="brand">OmniQR</div>
+      <div class="sub">Vehicle Safety &amp; Smart Public Assistance</div>
     </header>
 
     <section class="card">
       <div class="status-row">
         <div>
-          <div class="tag-id" id="displayTag">Tag ID: MISSING</div>
-          <div class="status-pill" id="tagStatusPill">
-            <span class="dot"></span>
-            <span id="tagStatusText">Checking Tag...</span>
-          </div>
+          <div class="tag-id" id="displayTag">Tag ID: Missing Tag ID</div>
+          <div class="status-pill missing" id="scannerStatus"><span class="dot"></span> Scan a valid OmniQR tag</div>
         </div>
-        <div style="font-size: 24px;">🚗</div>
+        <div style="font-size: 22px;">🚗</div>
+      </div>
+      <div class="missing-banner show" id="missingTagBanner">
+        <strong>Missing Tag ID / Scan a valid OmniQR tag</strong><br />
+        कृपया वैध OmniQR टैग स्कैन करें या <code>?tag=YOUR_TAG_ID</code> के साथ लिंक खोलें।
       </div>
     </section>
 
     <section class="card">
       <div class="label">Vehicle Alert</div>
       <div class="title">आपकी क्या समस्या है? / Select Alert</div>
-      <p class="desc">वाहन या मालिक को तुरंत अलर्ट भेजने के लिए नीचे से सही विकल्प चुनें।</p>
+      <p class="desc">वाहन या मालिक को तुरंत अलर्ट भेजने के लिए नीचे से सही विकल्प चुनें — हर अलर्ट एक मदद और ज़िम्मेदारी है।</p>
 
-      <div class="lock-banner" id="lockBanner"></div>
-
-      <div class="options-list">
-        <button class="opt-btn" data-issue="Wrong parking / blocking — गाड़ी गलत जगह पार्क है या पार्किंग/गेट/रास्ता रोक रही है" onclick="sendAlert(this)">
+      <div id="optionsList" class="options-list locked">
+        <button class="opt-btn" onclick="submitAlertDirect('Wrong parking / blocking — गाड़ी गलत जगह पार्क है या पार्किंग/गेट/रास्ता रोक रही है', this)">
           🚨 Wrong parking / blocking
           <span class="opt-sub">गाड़ी गलत जगह पार्क है या पार्किंग/गेट/रास्ता रोक रही है</span>
         </button>
 
-        <button class="opt-btn" data-issue="Helpful alert — मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर में कमी, Something Missing)" onclick="sendAlert(this)">
+        <button class="opt-btn" onclick="submitAlertDirect('Helpful alert — मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर में कमी, Something Missing)', this)">
           💡 Helpful alert
           <span class="opt-sub">मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर में कमी, Something Missing)</span>
         </button>
 
-        <button class="opt-btn" data-issue="Accident / hit or bump — Emergency या एक्सीडेंट जैसी स्थिति" onclick="sendAlert(this)">
+        <button class="opt-btn" onclick="submitAlertDirect('Accident / hit or bump — Emergency या एक्सीडेंट जैसी स्थिति', this)">
           🛑 Accident / hit or bump
           <span class="opt-sub">Emergency या एक्सीडेंट जैसी स्थिति</span>
         </button>
 
-        <button class="opt-btn" data-issue="Remark / Other — कोई अन्य ज़रूरी बात या अलर्ट" onclick="sendAlert(this)">
+        <button class="opt-btn" onclick="submitAlertDirect('Remark / Other — कोई अन्य ज़रूरी बात या अलर्ट', this)">
           ✍️ Remark / Other
           <span class="opt-sub">कोई अन्य ज़रूरी बात या अलर्ट</span>
         </button>
       </div>
 
-      <div class="note-box">
-        <label for="noteInput">Location / Additional Note (Optional)</label>
-        <input id="noteInput" type="text" maxlength="180" placeholder="e.g. Gate no. 2, near lift / optional note" />
-      </div>
-
       <div class="privacy-box">
         <strong>Note: Your Number &amp; Privacy Are Protected</strong>
-        Your contact details are never exposed, and your alert is sent securely as <b>Unknown</b>.
+        Your number and personal identity are not shared or exposed, and the owner's personal contact details also remain hidden. Your alert is sent securely as <b>Unknown</b>.
       </div>
     </section>
 
+    <div class="owner-strip">
+      <div class="owner-copy">
+        <strong>नया टैग एक्टिवेट करना है? / Tag Owner?</strong>
+        Activate new tag / नया टैग रजिस्टर करें
+      </div>
+      <a class="reg-btn" id="regPageLink" href="activate.html">
+        Register / एक्टिवेट →
+      </a>
+    </div>
+
     <footer class="footer">
-      OmniQR • SafeLane QR • Privacy Protected Alerts
+      OmniQR • Safe, Private &amp; Responsible Alerts
     </footer>
   </main>
 
-  <div id="toast" class="toast"></div>
+  <div id="centerBackdrop" class="center-backdrop" role="dialog" aria-modal="true">
+    <div class="center-modal">
+      <div class="center-brand">OmniQR • Alert Confirmation</div>
+      <div id="centerIcon" class="center-icon">✅</div>
+      <div id="centerTitle" class="center-title">Alert Sent Successfully</div>
+      <div id="centerMsg" class="center-msg">आपकी पहचान गुप्त रखी गई है — मदद करने के लिए धन्यवाद।</div>
+      <div id="centerBadge" class="center-lock-badge">🔒 Session Locked for 10 min</div>
+    </div>
+  </div>
 
   <script>
     const OMNIQR_CONFIG = {
@@ -333,129 +437,151 @@
       lockMinutes: 10
     };
 
-    function getTagFromUrl() {
+    function getTagIdFromUrl() {
       const params = new URLSearchParams(window.location.search);
-      const raw = (params.get("tag") || params.get("t") || params.get("tag_id") || params.get("id") || "").trim().toUpperCase();
-      return raw;
+      const raw = (params.get("tag") || params.get("t") || "").trim();
+      return raw ? raw.toUpperCase() : "";
     }
 
-    const currentTag = getTagFromUrl();
+    const currentTag = getTagIdFromUrl();
     const hasValidTag = Boolean(currentTag);
+    const sessionKey = hasValidTag ? `omniqr_page_sent_${currentTag}` : "";
     let isSubmitting = false;
+    let isPageLocked = false;
 
-    function getLockKey(tag) {
-      return "omniqr_lock_" + tag;
+    function lockButtonsHard() {
+      const list = document.getElementById("optionsList");
+      list.classList.add("locked");
+      document.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.disabled = true;
+        btn.onclick = (e) => {
+          e.preventDefault();
+          return false;
+        };
+      });
     }
 
-    function getRemainingLockSeconds(tag) {
-      if (!tag) return 0;
-      const until = Number(localStorage.getItem(getLockKey(tag)) || 0);
-      const diffMs = until - Date.now();
-      return diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
+    function unlockButtons() {
+      if (!hasValidTag || isPageLocked) return;
+      const list = document.getElementById("optionsList");
+      list.classList.remove("locked");
+      document.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.disabled = false;
+      });
     }
 
-    function setLock(tag) {
-      if (!tag) return;
-      const until = Date.now() + OMNIQR_CONFIG.lockMinutes * 60 * 1000;
-      localStorage.setItem(getLockKey(tag), String(until));
+    function showCenterBox({ icon, title, message, badgeText }) {
+      document.getElementById("centerIcon").textContent = icon;
+      document.getElementById("centerTitle").textContent = title;
+      document.getElementById("centerMsg").textContent = message;
+      document.getElementById("centerBadge").textContent = badgeText;
+      document.getElementById("centerBackdrop").classList.add("show");
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        el.style.display = "none";
-      }, 3600);
+    function applyMissingTagState() {
+      isPageLocked = true;
+      document.getElementById("displayTag").textContent = "Tag ID: Missing Tag ID";
+      const statusEl = document.getElementById("scannerStatus");
+      statusEl.className = "status-pill missing";
+      statusEl.innerHTML = `<span class="dot"></span> Scan a valid OmniQR tag`;
+      document.getElementById("missingTagBanner").classList.add("show");
+      document.getElementById("regPageLink").href = "activate.html";
+      lockButtonsHard();
     }
 
-    function refreshUIState() {
-      const displayTagEl = document.getElementById("displayTag");
-      const pillEl = document.getElementById("tagStatusPill");
-      const statusTextEl = document.getElementById("tagStatusText");
-      const lockBannerEl = document.getElementById("lockBanner");
-      const buttons = Array.from(document.querySelectorAll("button.opt-btn"));
+    function applyPageLock(justSubmittedNow) {
+      isPageLocked = true;
+      lockButtonsHard();
+      const statusEl = document.getElementById("scannerStatus");
+      statusEl.className = "status-pill";
+      statusEl.innerHTML = `<span class="dot" style="background:#5eead4;"></span> Session Locked for ${OMNIQR_CONFIG.lockMinutes} min`;
 
+      showCenterBox({
+        icon: "✅",
+        title: justSubmittedNow ? "Alert Sent Successfully" : "Alert Already Sent",
+        message: `Tag ${currentTag} का अलर्ट दर्ज हो गया है। आपकी पहचान गुप्त रखी गई है — मदद करने के लिए धन्यवाद।`,
+        badgeText: `🔒 Session Locked for ${OMNIQR_CONFIG.lockMinutes} min`
+      });
+    }
+
+    function hasSentInThisSession() {
+      if (!hasValidTag) return false;
+      try {
+        return sessionStorage.getItem(sessionKey) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function markSentInThisSession() {
+      if (!hasValidTag) return;
+      try {
+        sessionStorage.setItem(sessionKey, "1");
+      } catch (_) {}
+    }
+
+    if (!hasValidTag) {
+      applyMissingTagState();
+    } else {
+      document.getElementById("displayTag").textContent = `Tag ID: ${currentTag}`;
+      const statusEl = document.getElementById("scannerStatus");
+      statusEl.className = "status-pill";
+      statusEl.innerHTML = `<span class="dot"></span> Scanner: Unknown (Protected)`;
+      document.getElementById("missingTagBanner").classList.remove("show");
+      document.getElementById("regPageLink").href = `activate.html?tag=${encodeURIComponent(currentTag)}`;
+      unlockButtons();
+
+      if (hasSentInThisSession()) {
+        applyPageLock(false);
+      }
+    }
+
+    async function submitAlertDirect(exactAlertText, clickedBtn) {
       if (!hasValidTag) {
-        displayTagEl.textContent = "Tag ID: MISSING";
-        pillEl.classList.add("warn");
-        statusTextEl.textContent = "Scan a valid OmniQR tag (?tag=...)";
-        lockBannerEl.style.display = "block";
-        lockBannerEl.textContent = "Tag ID missing hai. Kripya valid QR tag link (?tag=TAG_XXX) se page kholein.";
-        buttons.forEach((btn) => { btn.disabled = true; });
+        applyMissingTagState();
         return;
       }
 
-      displayTagEl.textContent = "Tag ID: " + currentTag;
-      const remSec = getRemainingLockSeconds(currentTag);
-
-      if (remSec > 0) {
-        const mins = Math.floor(remSec / 60);
-        const secs = remSec % 60;
-        pillEl.classList.add("warn");
-        statusTextEl.textContent = `Session Locked (${mins}m ${secs}s)`;
-        lockBannerEl.style.display = "block";
-        lockBannerEl.textContent = `Is tag (${currentTag}) ke liye alert pehle hi bheja ja chuka hai. Anti-spam lock ${mins}m ${secs}s baaki hai.`;
-        buttons.forEach((btn) => { btn.disabled = true; });
-      } else {
-        pillEl.classList.remove("warn");
-        statusTextEl.textContent = "Scanner: Unknown (Protected)";
-        lockBannerEl.style.display = "none";
-        lockBannerEl.textContent = "";
-        buttons.forEach((btn) => { btn.disabled = isSubmitting; });
-      }
-    }
-
-    async function sendAlert(btnEl) {
-      if (!hasValidTag) {
-        showToast("Valid Tag ID missing hai.");
+      if (isSubmitting || isPageLocked || hasSentInThisSession()) {
+        applyPageLock(false);
         return;
       }
-      if (getRemainingLockSeconds(currentTag) > 0) {
-        refreshUIState();
-        showToast("Session locked for 10 min.");
-        return;
-      }
-      if (isSubmitting) return;
-
-      const issue = btnEl.getAttribute("data-issue") || "";
-      const note = (document.getElementById("noteInput").value || "").trim();
 
       isSubmitting = true;
-      refreshUIState();
-      showToast("Alert bheja ja raha hai...");
+      const originalHtml = clickedBtn.innerHTML;
+      lockButtonsHard();
+      clickedBtn.innerHTML = `⏳ Sending Alert... <span class="opt-sub">कृपया प्रतीक्षा करें...</span>`;
 
       try {
-        const formBody = new URLSearchParams();
-        formBody.append("tagId", currentTag);
-        formBody.append("issue", issue);
-        formBody.append("note", note);
-        formBody.append("remark", note);
-        formBody.append("sender", "Unknown");
-        formBody.append("timestamp", new Date().toISOString());
+        const params = new URLSearchParams();
+        params.append("tagId", currentTag);
+        params.append("issue", exactAlertText);
+        params.append("sender", "Unknown");
+        params.append("timestamp", new Date().toISOString());
 
         await fetch(OMNIQR_CONFIG.submitEndpoint, {
           method: "POST",
           mode: "no-cors",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
-          },
-          body: formBody.toString()
+          body: params
         });
 
-        setLock(currentTag);
-        showToast(`Alert sent for ${currentTag}! Session locked for ${OMNIQR_CONFIG.lockMinutes} min.`);
+        markSentInThisSession();
+        applyPageLock(true);
       } catch (err) {
-        showToast("Network error aaya. Dobara try karein.");
-      } finally {
         isSubmitting = false;
-        refreshUIState();
+        unlockButtons();
+        clickedBtn.innerHTML = originalHtml;
+        showCenterBox({
+          icon: "⚠️",
+          title: "Network Issue",
+          message: "अलर्ट भेजने में नेटवर्क समस्या आई। कृपया इंटरनेट चेक करके दोबारा प्रयास करें।",
+          badgeText: "Retry Available"
+        });
+        setTimeout(() => {
+          document.getElementById("centerBackdrop").classList.remove("show");
+        }, 2400);
       }
     }
-
-    refreshUIState();
-    setInterval(refreshUIState, 1000);
   </script>
 </body>
 </html>
