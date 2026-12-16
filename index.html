@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniQR — Vehicle Safety &amp; Instant Alert</title>
+  <style>
+    :root {
+      --bg: #0b192c;
+      --card: #142842;
+      --accent: #00adb5;
+      --accent-hover: #009299;
+      --text: #ffffff;
+      --muted: #9fb0c7;
+      --border: rgba(255, 255, 255, 0.08);
+      --ok: #22c55e;
+      --shield-bg: rgba(0, 173, 181, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: rgba(0, 173, 181, 0.16);
+      border: 1px solid rgba(0, 173, 181, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tag-id {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ok);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .options-list.locked {
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    button, a.reg-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: 0.15s ease;
+      text-decoration: none;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    button:active, a.reg-btn:active {
+      transform: scale(0.99);
+    }
+
+    .opt-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      font-size: 12.5px;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(0, 173, 181, 0.12);
+    }
+
+    .opt-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .privacy-box {
+      background: var(--shield-bg);
+      border: 1px solid rgba(0, 173, 181, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #dce8f5;
+    }
+
+    .privacy-box strong {
+      color: #5eead4;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .owner-strip {
+      background: rgba(20, 40, 66, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .owner-copy {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .owner-copy strong {
+      display: block;
+      color: var(--text);
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .reg-btn {
+      flex-shrink: 0;
+      padding: 9px 12px;
+      background: rgba(0, 173, 181, 0.14);
+      border: 1px solid rgba(0, 173, 181, 0.45);
+      color: #5eead4;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .reg-btn:hover {
+      background: rgba(0, 173, 181, 0.24);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .center-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 22, 0.84);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 200;
+    }
+
+    .center-backdrop.show {
+      display: flex;
+    }
+
+    .center-modal {
+      width: 100%;
+      max-width: 360px;
+      background: #142842;
+      border: 1px solid rgba(0, 173, 181, 0.55);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .center-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .center-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .center-msg {
+      font-size: 13px;
+      color: #cbd8e8;
+      line-height: 1.48;
+      margin-bottom: 14px;
+    }
+
+    .center-lock-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #5eead4;
+      background: rgba(0, 173, 181, 0.14);
+      border: 1px solid rgba(0, 173, 181, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      line-height: 1.35;
+    }
+
+    .locked-banner {
+      display: none;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="logo">🛡️</div>
+      <div class="brand">OmniQR</div>
+      <div class="sub">Vehicle Safety &amp; Smart Public Assistance</div>
+    </header>
+
+    <section class="card">
+      <div class="status-row">
+        <div>
+          <div class="tag-id" id="displayTag">Tag ID: TAG-002</div>
+          <div class="status-pill" id="scannerStatus"><span class="dot"></span> Scanner: Unknown (Protected)</div>
+        </div>
+        <div style="font-size: 22px;">🚗</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">Vehicle Alert</div>
+      <div class="title">आपकी क्या समस्या है? / Select Alert</div>
+      <p class="desc">वाहन या मालिक को तुरंत अलर्ट भेजने के लिए नीचे से सही विकल्प चुनें — हर अलर्ट एक मदद और ज़िम्मेदारी है।</p>
+
+      <div id="lockedBanner" class="locked-banner">
+        🔒 इस टैग के लिए अलर्ट पहले ही भेजा जा चुका है। स्पैम रोकने के लिए दोबारा अलर्ट लॉक है।
+      </div>
+
+      <div id="optionsList" class="options-list">
+        <button class="opt-btn" onclick="submitAlertDirect('Wrong parking / blocking — गाड़ी गलत जगह पार्क है या पार्किंग/गेट/रास्ता रोक रही है', this)">
+          🚨 Wrong parking / blocking
+          <span class="opt-sub">गाड़ी गलत जगह पार्क है या पार्किंग/गेट/रास्ता रोक रही है</span>
+        </button>
+
+        <button class="opt-btn" onclick="submitAlertDirect('Helpful alert — मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर में कमी, Something Missing)', this)">
+          💡 Helpful alert
+          <span class="opt-sub">मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर में कमी, Something Missing)</span>
+        </button>
+
+        <button class="opt-btn" onclick="submitAlertDirect('Accident / hit or bump — Emergency या एक्सीडेंट जैसी स्थिति', this)">
+          🛑 Accident / hit or bump
+          <span class="opt-sub">Emergency या एक्सीडेंट जैसी स्थिति</span>
+        </button>
+
+        <button class="opt-btn" onclick="submitAlertDirect('Remark / Other — कोई अन्य ज़रूरी बात या अलर्ट', this)">
+          ✍️ Remark / Other
+          <span class="opt-sub">कोई अन्य ज़रूरी बात या अलर्ट</span>
+        </button>
+      </div>
+
+      <div class="privacy-box">
+        <strong>Note: Your Number &amp; Privacy Are Protected</strong>
+        Your number and personal identity are not shared or exposed, and the owner's personal contact details also remain hidden. Your alert is sent securely as <b>Unknown</b>.
+      </div>
+    </section>
+
+    <div class="owner-strip">
+      <div class="owner-copy">
+        <strong>नया टैग एक्टिवेट करना है? / Tag Owner?</strong>
+        Activate new tag / नया टैग रजिस्टर करें
+      </div>
+      <a class="reg-btn" id="regPageLink" href="activate.html?tag=TAG-002">
+        Register / एक्टिवेट →
+      </a>
+    </div>
+
+    <footer class="footer">
+      OmniQR • Safe, Private &amp; Responsible Alerts
+    </footer>
+  </main>
+
+  <div id="centerBackdrop" class="center-backdrop" role="dialog" aria-modal="true">
+    <div class="center-modal">
+      <div id="centerIcon" class="center-icon">✅</div>
+      <div id="centerTitle" class="center-title">Alert Sent</div>
+      <div id="centerMsg" class="center-msg">अलर्ट सुरक्षित रूप से भेज दिया गया है।</div>
+      <div id="centerBadge" class="center-lock-badge">
+        🔒 दोबारा अलर्ट नहीं भेजा जा सकता • Anti-Spam Lock Active
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OMNIQR_CONFIG = {
+      defaultTag: "TAG-002",
+      submitEndpoint: "https://script.google.com/macros/s/AKfycbzBquAPHKJhbm7quaZ4Yy_Gi1usyCEIN9BYVAPTo6gohKU4j4kCceAXJc5lMhXm3m8rRw/exec",
+      lockCooldownMinutes: 10
+    };
+
+    function getTagId() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get("tag") || "").trim().toUpperCase();
+      return fromUrl || OMNIQR_CONFIG.defaultTag;
+    }
+
+    const currentTag = getTagId();
+    const lockKey = `omniqr_lock_${currentTag}`;
+    const cooldownMs = OMNIQR_CONFIG.lockCooldownMinutes * 60 * 1000;
+    let isSubmitting = false;
+    let isSessionLocked = false;
+
+    document.getElementById("displayTag").textContent = `Tag ID: ${currentTag}`;
+    document.getElementById("regPageLink").href = `activate.html?tag=${encodeURIComponent(currentTag)}`;
+
+    function readLockUntil() {
+      let until = 0;
+      try {
+        const s = Number(sessionStorage.getItem(lockKey) || 0);
+        const l = Number(localStorage.getItem(lockKey) || 0);
+        until = Math.max(s, l);
+      } catch (_) {}
+      return until;
+    }
+
+    function writeLockUntil(until) {
+      try {
+        sessionStorage.setItem(lockKey, String(until));
+        localStorage.setItem(lockKey, String(until));
+      } catch (_) {}
+    }
+
+    function lockButtonsHard() {
+      const list = document.getElementById("optionsList");
+      list.classList.add("locked");
+      document.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.disabled = true;
+        btn.onclick = (e) => {
+          e.preventDefault();
+          return false;
+        };
+      });
+    }
+
+    function showCenterBox({ icon, title, message, badgeText }) {
+      document.getElementById("centerIcon").textContent = icon;
+      document.getElementById("centerTitle").textContent = title;
+      document.getElementById("centerMsg").textContent = message;
+      document.getElementById("centerBadge").textContent = badgeText;
+      document.getElementById("centerBackdrop").classList.add("show");
+    }
+
+    function applySessionLock(alreadyPreviouslySent = false) {
+      isSessionLocked = true;
+      lockButtonsHard();
+      document.getElementById("lockedBanner").style.display = "block";
+      document.getElementById("scannerStatus").innerHTML =
+        `<span class="dot" style="background:#5eead4;"></span> Locked (Alert Sent)`;
+
+      showCenterBox({
+        icon: "✅",
+        title: alreadyPreviouslySent ? "Alert Already Sent" : "Alert Sent Successfully",
+        message: `Tag ${currentTag} का अलर्ट दर्ज हो चुका है। स्पैम रोकने के लिए दोबारा अलर्ट नहीं भेजा जाएगा।`,
+        badgeText: `🔒 ${OMNIQR_CONFIG.lockCooldownMinutes} मिनट तक Anti-Spam Lock Active`
+      });
+
+      setTimeout(() => {
+        try {
+          window.open("", "_self");
+          window.close();
+        } catch (_) {}
+      }, 1500);
+    }
+
+    if (readLockUntil() > Date.now()) {
+      applySessionLock(true);
+    }
+
+    async function submitAlertDirect(exactAlertText, clickedBtn) {
+      if (isSubmitting || isSessionLocked || readLockUntil() > Date.now()) {
+        applySessionLock(true);
+        return;
+      }
+
+      isSubmitting = true;
+      const originalHtml = clickedBtn.innerHTML;
+      lockButtonsHard();
+      clickedBtn.innerHTML = `⏳ Sending Alert... <span class="opt-sub">कृपया प्रतीक्षा करें...</span>`;
+
+      try {
+        const params = new URLSearchParams();
+        params.append("tagId", currentTag);
+        params.append("issue", exactAlertText);
+        params.append("sender", "Unknown");
+        params.append("timestamp", new Date().toISOString());
+
+        await fetch(OMNIQR_CONFIG.submitEndpoint, {
+          method: "POST",
+          mode: "no-cors",
+          body: params
+        });
+
+        writeLockUntil(Date.now() + cooldownMs);
+        applySessionLock(false);
+      } catch (err) {
+        isSubmitting = false;
+        document.getElementById("optionsList").classList.remove("locked");
+        document.querySelectorAll(".opt-btn").forEach((btn) => {
+          btn.disabled = false;
+        });
+        clickedBtn.innerHTML = originalHtml;
+        showCenterBox({
+          icon: "⚠️",
+          title: "Network Issue",
+          message: "अलर्ट भेजने में नेटवर्क समस्या आई। कृपया इंटरनेट चेक करके दोबारा प्रयास करें।",
+          badgeText: "Retry Available"
+        });
+        setTimeout(() => {
+          document.getElementById("centerBackdrop").classList.remove("show");
+        }, 2400);
+      }
+    }
+  </script>
+</body>
+</html>
