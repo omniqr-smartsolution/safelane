@@ -161,4 +161,301 @@
 
     button.opt-btn:hover:not(:disabled) {
       border-color: var(--accent);
-      background: rgba(0, 173, 181, 0.
+      background: rgba(0, 173, 181, 0.14);
+    }
+
+    button.opt-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .opt-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .note-box {
+      margin-bottom: 14px;
+    }
+
+    .note-box label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .note-box input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1d32;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .note-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .privacy-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .privacy-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .lock-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92vw;
+      background: #0f2b47;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      display: none;
+      z-index: 99;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="logo">🛡️</div>
+      <div class="brand">OmniQR • SafeLane QR</div>
+      <div class="sub">Vehicle Safety &amp; Instant Alert</div>
+    </header>
+
+    <section class="card">
+      <div class="status-row">
+        <div>
+          <div class="tag-id" id="displayTag">Tag ID: MISSING</div>
+          <div class="status-pill" id="tagStatusPill">
+            <span class="dot"></span>
+            <span id="tagStatusText">Checking Tag...</span>
+          </div>
+        </div>
+        <div style="font-size: 24px;">🚗</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">Vehicle Alert</div>
+      <div class="title">आपकी क्या समस्या है? / Select Alert</div>
+      <p class="desc">वाहन या मालिक को तुरंत अलर्ट भेजने के लिए नीचे से सही विकल्प चुनें।</p>
+
+      <div class="lock-banner" id="lockBanner"></div>
+
+      <div class="options-list">
+        <button class="opt-btn" data-issue="Wrong parking / blocking — गाड़ी गलत जगह पार्क है या पार्किंग/गेट/रास्ता रोक रही है" onclick="sendAlert(this)">
+          🚨 Wrong parking / blocking
+          <span class="opt-sub">गाड़ी गलत जगह पार्क है या पार्किंग/गेट/रास्ता रोक रही है</span>
+        </button>
+
+        <button class="opt-btn" data-issue="Helpful alert — मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर में कमी, Something Missing)" onclick="sendAlert(this)">
+          💡 Helpful alert
+          <span class="opt-sub">मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर में कमी, Something Missing)</span>
+        </button>
+
+        <button class="opt-btn" data-issue="Accident / hit or bump — Emergency या एक्सीडेंट जैसी स्थिति" onclick="sendAlert(this)">
+          🛑 Accident / hit or bump
+          <span class="opt-sub">Emergency या एक्सीडेंट जैसी स्थिति</span>
+        </button>
+
+        <button class="opt-btn" data-issue="Remark / Other — कोई अन्य ज़रूरी बात या अलर्ट" onclick="sendAlert(this)">
+          ✍️ Remark / Other
+          <span class="opt-sub">कोई अन्य ज़रूरी बात या अलर्ट</span>
+        </button>
+      </div>
+
+      <div class="note-box">
+        <label for="noteInput">Location / Additional Note (Optional)</label>
+        <input id="noteInput" type="text" maxlength="180" placeholder="e.g. Gate no. 2, near lift / optional note" />
+      </div>
+
+      <div class="privacy-box">
+        <strong>Note: Your Number &amp; Privacy Are Protected</strong>
+        Your contact details are never exposed, and your alert is sent securely as <b>Unknown</b>.
+      </div>
+    </section>
+
+    <footer class="footer">
+      OmniQR • SafeLane QR • Privacy Protected Alerts
+    </footer>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const OMNIQR_CONFIG = {
+      submitEndpoint: "https://script.google.com/macros/s/AKfycbzUWnwmXHvNcpgX-UznvsA-5NMbb61LHtAVboIRksHrXPlRObOlHLAN8olq4dBXJvjZ/exec",
+      lockMinutes: 10
+    };
+
+    function getTagFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get("tag") || params.get("t") || params.get("tag_id") || params.get("id") || "").trim().toUpperCase();
+      return raw;
+    }
+
+    const currentTag = getTagFromUrl();
+    const hasValidTag = Boolean(currentTag);
+    let isSubmitting = false;
+
+    function getLockKey(tag) {
+      return "omniqr_lock_" + tag;
+    }
+
+    function getRemainingLockSeconds(tag) {
+      if (!tag) return 0;
+      const until = Number(localStorage.getItem(getLockKey(tag)) || 0);
+      const diffMs = until - Date.now();
+      return diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
+    }
+
+    function setLock(tag) {
+      if (!tag) return;
+      const until = Date.now() + OMNIQR_CONFIG.lockMinutes * 60 * 1000;
+      localStorage.setItem(getLockKey(tag), String(until));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 3600);
+    }
+
+    function refreshUIState() {
+      const displayTagEl = document.getElementById("displayTag");
+      const pillEl = document.getElementById("tagStatusPill");
+      const statusTextEl = document.getElementById("tagStatusText");
+      const lockBannerEl = document.getElementById("lockBanner");
+      const buttons = Array.from(document.querySelectorAll("button.opt-btn"));
+
+      if (!hasValidTag) {
+        displayTagEl.textContent = "Tag ID: MISSING";
+        pillEl.classList.add("warn");
+        statusTextEl.textContent = "Scan a valid OmniQR tag (?tag=...)";
+        lockBannerEl.style.display = "block";
+        lockBannerEl.textContent = "Tag ID missing hai. Kripya valid QR tag link (?tag=TAG_XXX) se page kholein.";
+        buttons.forEach((btn) => { btn.disabled = true; });
+        return;
+      }
+
+      displayTagEl.textContent = "Tag ID: " + currentTag;
+      const remSec = getRemainingLockSeconds(currentTag);
+
+      if (remSec > 0) {
+        const mins = Math.floor(remSec / 60);
+        const secs = remSec % 60;
+        pillEl.classList.add("warn");
+        statusTextEl.textContent = `Session Locked (${mins}m ${secs}s)`;
+        lockBannerEl.style.display = "block";
+        lockBannerEl.textContent = `Is tag (${currentTag}) ke liye alert pehle hi bheja ja chuka hai. Anti-spam lock ${mins}m ${secs}s baaki hai.`;
+        buttons.forEach((btn) => { btn.disabled = true; });
+      } else {
+        pillEl.classList.remove("warn");
+        statusTextEl.textContent = "Scanner: Unknown (Protected)";
+        lockBannerEl.style.display = "none";
+        lockBannerEl.textContent = "";
+        buttons.forEach((btn) => { btn.disabled = isSubmitting; });
+      }
+    }
+
+    async function sendAlert(btnEl) {
+      if (!hasValidTag) {
+        showToast("Valid Tag ID missing hai.");
+        return;
+      }
+      if (getRemainingLockSeconds(currentTag) > 0) {
+        refreshUIState();
+        showToast("Session locked for 10 min.");
+        return;
+      }
+      if (isSubmitting) return;
+
+      const issue = btnEl.getAttribute("data-issue") || "";
+      const note = (document.getElementById("noteInput").value || "").trim();
+
+      isSubmitting = true;
+      refreshUIState();
+      showToast("Alert bheja ja raha hai...");
+
+      try {
+        const formBody = new URLSearchParams();
+        formBody.append("tagId", currentTag);
+        formBody.append("issue", issue);
+        formBody.append("note", note);
+        formBody.append("remark", note);
+        formBody.append("sender", "Unknown");
+        formBody.append("timestamp", new Date().toISOString());
+
+        await fetch(OMNIQR_CONFIG.submitEndpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+          },
+          body: formBody.toString()
+        });
+
+        setLock(currentTag);
+        showToast(`Alert sent for ${currentTag}! Session locked for ${OMNIQR_CONFIG.lockMinutes} min.`);
+      } catch (err) {
+        showToast("Network error aaya. Dobara try karein.");
+      } finally {
+        isSubmitting = false;
+        refreshUIState();
+      }
+    }
+
+    refreshUIState();
+    setInterval(refreshUIState, 1000);
+  </script>
+</body>
+</html>
