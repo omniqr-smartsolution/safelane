@@ -10,9 +10,17 @@
   <script>
     (function () {
       "use strict";
+      var WA_BACKUP_URL = "https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
+      window.OMNI_CONFIG = Object.assign({}, window.OMNI_CONFIG || {}, {
+        ENV: "safelane-backup-wa",
+        API_URL: WA_BACKUP_URL,
+        submitEndpoint: WA_BACKUP_URL,
+        WA_BACKUP_URL: WA_BACKUP_URL,
+        SESSION_TOKEN_KEY: (window.OMNI_CONFIG && window.OMNI_CONFIG.SESSION_TOKEN_KEY) || "omniqr_backup_session_token",
+        THEME_KEY: (window.OMNI_CONFIG && (window.OMNI_CONFIG.THEME_KEY || window.OMNI_CONFIG.themeKey)) || "omniqr_theme"
+      });
       try {
-        var cfg = window.OMNI_CONFIG || {};
-        var key = cfg.THEME_KEY || cfg.themeKey || "omniqr_theme";
+        var key = window.OMNI_CONFIG.THEME_KEY;
         var isNight = localStorage.getItem(key) === "night";
         if (isNight) {
           document.documentElement.setAttribute("data-theme", "night");
@@ -237,13 +245,13 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="https://omniqr-smartsolution.github.io/omniqr-v2/" class="wordmark">
+      <a href="./index.html" class="wordmark">
         <span>OmniQR Live</span>
         <span class="wordmark-tagline">&bull; Every Scan, Safely Connected.</span>
       </a>
       <div class="header-right">
-        <a class="link-plain" href="https://omniqr-smartsolution.github.io/omniqr-v2/login.html">Owner Login</a>
-        <a class="link-plain" href="https://omniqr-smartsolution.github.io/omniqr-v2/dashboard.html">Dashboard</a>
+        <a class="link-plain" href="./login.html">Owner Login</a>
+        <a class="link-plain" href="./dashboard.html">Dashboard</a>
         <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle Night and Day theme" title="Toggle theme">
           <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -364,7 +372,7 @@
 
           <label class="consent-row">
             <input type="checkbox" id="consentCheck" required />
-            <span>I agree to the <a href="https://omniqr-smartsolution.github.io/omniqr-v2/legal.html" target="_blank" rel="noopener">Terms &amp; Privacy Policy</a> and authorize 2-number emergency alert routing.</span>
+            <span>I agree to the <a href="./legal.html" target="_blank" rel="noopener">Terms &amp; Privacy Policy</a> and authorize 2-number emergency alert routing.</span>
           </label>
           <div class="field-error" id="consentError" role="alert" aria-live="polite"></div>
 
@@ -386,9 +394,9 @@
         <h2 class="card-title" id="step3Title">Tag registered. Sign in to manage it.</h2>
         <p class="card-sub" id="doneSummary"></p>
         <div class="actions-row" style="justify-content:flex-start;">
-          <a class="btn btn-primary" id="previewTagBtn" href="https://omniqr-smartsolution.github.io/omniqr-v2/alert.html">Open Tag Preview</a>
+          <a class="btn btn-primary" id="previewTagBtn" href="./alert.html">Open Tag Preview</a>
           <button type="button" class="btn btn-secondary" id="goLoginBtn">Continue to Owner Login</button>
-          <a class="btn btn-secondary" id="goDashboardBtn" href="https://omniqr-smartsolution.github.io/omniqr-v2/dashboard.html" hidden>Open Dashboard</a>
+          <a class="btn btn-secondary" id="goDashboardBtn" href="./dashboard.html" hidden>Open Dashboard</a>
         </div>
       </section>
     </div>
@@ -397,9 +405,9 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-links">
-        <a href="https://omniqr-smartsolution.github.io/omniqr-v2/">Home</a>
-        <a href="https://omniqr-smartsolution.github.io/omniqr-v2/#faq">FAQ</a>
-        <a href="https://omniqr-smartsolution.github.io/omniqr-v2/legal.html">Legal</a>
+        <a href="./index.html">Home</a>
+        <a href="./index.html#faq">FAQ</a>
+        <a href="./legal.html">Legal</a>
       </div>
       <a class="footer-mail" href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a>
     </div>
@@ -409,7 +417,9 @@
     (function () {
       "use strict";
       var cfg = window.OMNI_CONFIG || {};
-      var API_URL = cfg.API_URL || cfg.submitEndpoint || "https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";      var TOKEN_KEY = cfg.SESSION_TOKEN_KEY || "omniqr_session_token";
+      var WA_BACKUP_URL = "https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
+      var API_URL = cfg.WA_BACKUP_URL || cfg.API_URL || cfg.submitEndpoint || WA_BACKUP_URL;
+      var TOKEN_KEY = cfg.SESSION_TOKEN_KEY || "omniqr_backup_session_token";
       var THEME_KEY = cfg.THEME_KEY || cfg.themeKey || "omniqr_theme";
 
       var CATEGORY_LABELS = {
@@ -579,7 +589,7 @@
           }
           try { sessionStorage.setItem("omniqr_pending_email", email); } catch (e) {}
           var page = activeCat === "CRD" ? "card.html" : (activeCat === "REV" ? "review.html" : "alert.html");
-          previewTagBtn.href = "https://omniqr-smartsolution.github.io/omniqr-v2/" + page + "?tag=" + encodeURIComponent(checkedTag) + "&target=BOTH";
+          previewTagBtn.href = "./" + page + "?tag=" + encodeURIComponent(checkedTag) + "&target=BOTH";
           doneSummary.textContent = "Tag " + checkedTag + " (" + (CATEGORY_LABELS[activeCat] || "Vehicle Safety") + ") is linked to " + email + " with Owner + Family backup.";
           try { goDashboardBtn.hidden = !(localStorage.getItem(TOKEN_KEY) || "").trim(); } catch (e) {}
           setStep(3);
@@ -593,7 +603,7 @@
       step2RetryBtn.addEventListener("click", runClaimTag);
       goLoginBtn.addEventListener("click", function () {
         try { sessionStorage.setItem("omniqr_pending_email", ownerEmail.value.trim().toLowerCase()); } catch (e) {}
-        location.href = "https://omniqr-smartsolution.github.io/omniqr-v2/login.html";
+        location.href = "./login.html";
       });
 
       try {
