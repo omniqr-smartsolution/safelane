@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
+<title>My QR Cards • OmniQR SafeLane</title>
+<style>
+:root{--bg:#f6f3ec;--surface:#fffdf9;--surface-2:#efeae0;--border:#ddd6c9;--ink:#0f1e2e;--muted:#516273;--teal:#0f766e;--on:#fff;--bad:#b42318;--warn:#b45309;color-scheme:light}
+[data-theme=night]{--bg:#070f1a;--surface:#0e1b2d;--surface-2:#13233a;--border:#20324b;--ink:#f8fafc;--muted:#9fb0c5;--teal:#14b8a6;--on:#04110f;--bad:#ff8a80;--warn:#fcd34d;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
+.mark{font-weight:800;font-size:17px;margin-right:auto}a{color:var(--teal);text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}
+main{max-width:980px;margin:auto;padding:20px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:20px}
+section,.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.badge{padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--surface-2)}
+.badge.ACTIVE{color:var(--teal)}.badge.PAUSED{color:var(--warn)}
+button,input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px}
+button{cursor:pointer;font-weight:600}button.p{background:var(--teal);border-color:var(--teal);color:var(--on)}
+label{display:grid;gap:3px;font-size:12px;color:var(--muted);margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.note{background:var(--surface-2);border-left:4px solid var(--teal);padding:10px 12px;border-radius:6px;margin-bottom:12px}.note.e{border-color:var(--bad);color:var(--bad)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}th{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<span class="mark">OmniQR • SafeLane</span>
+<nav><a href="./index.html">Home</a><a href="./activate.html">Activate</a><a href="./alert.html">Alert</a><a href="./owner.html">My cards</a></nav>
+<button id="themeBtn" type="button"></button>
+<button id="outBtn" type="button">Sign out</button>
+</header>
+<main>
+<h1>My QR Cards</h1>
+<p class="sub">Signed in as <b id="ownerEmail"></b> — you can only view and control your own registered tags.</p>
+<div id="msg" role="status"></div>
+
+<div class="cards" id="cards"></div>
+
+<section>
+<div class="row" style="justify-content:space-between;margin:0 0 10px">
+<h2 style="margin:0">My Alert History</h2>
+<button id="refreshBtn" type="button">↻ Refresh</button>
+</div>
+<div class="scroll">
+<table>
+<thead><tr><th>Time (IST)</th><th>Tag</th><th>Type</th><th>Details</th></tr></thead>
+<tbody id="logsBody"><tr><td colspan="4" style="color:var(--muted)">Loading…</td></tr></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<script src="./config.js" onerror="this.remove()"></script>
+<script>
+(()=>{
+"use strict";
+const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
+const OWNER_KEY="omniqr_owner_session";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+function theme(t){
+  const night=t==="night";
+  document.documentElement.dataset.theme=night?"night":"day";
+  $("themeColorMeta").content=night?"#070f1a":"#f6f3ec";
+  $("themeBtn").textContent=night?"Day mode":"Night mode";
+}
+theme(localStorage.getItem("omniqr_theme"));
+$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="night"?"day":"night";localStorage.setItem("omniqr_theme",t);theme(t)};
+
+let session=null;
+try{session=JSON.parse(localStorage.getItem(OWNER_KEY))}catch(_){}
+if(!session||!session.token||session.exp<=Date.now()){location.href="./login.html"}
+$("ownerEmail").textContent=session?session.email:"";
+
+function note(text,bad){
+  $("msg").innerHTML=text?`<div class="note${bad?" e":""}">${esc(text)}</div>`:"";
+}
+
+async function api(action,data={}){
+  const r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,token:session.token,...data})});
+  const j=await r.json();
+  if(j.code===401){localStorage.removeItem(OWNER_KEY);location.href="./login.html";throw new Error("Session expired.")}
+  if(!r.ok||!j.ok)throw new Error(j.error||j.message||"Request failed.");
+  return j;
+}
+
+async function load(){
+  note("Syncing your cards…");
+  try{
+    const [tRes,lRes]=await Promise.all([api("owner_my_tags"),api("owner_my_logs")]);
+    const tags=tRes.tags||[];
+    const logs=lRes.logs||[];
+
+    $("cards").innerHTML=tags.length?tags.map(t=>{
+      const isPaused=String(t.status).toUpperCase()==="PAUSED";
+      return `<div class="card">
+        <div class="card-head">
+          <div><b>${esc(t.tag)}</b><div style="font-size:12px;color:var(--muted)">Category: ${esc(t.category)}</div></div>
+          <span class="badge ${esc(t.status)}">${esc(t.status)}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Owner: ${esc(t.ownerPhone||"-")} | Family: ${esc(t.familyPhone||"-")}</div>
+        <label>Item / Vehicle Label
+          <input id="lbl_${esc(t.tag)}" value="${esc(t.label)}" maxlength="60">
+        </label>
+        <label>Alert Route
+          <select id="rt_${esc(t.tag)}">
+            ${["BOTH","OWNER","FAMILY"].map(r=>`<option value="${r}"${t.route===r?" selected":""}>${r}</option>`).join("")}
+          </select>
+        </label>
+        <div class="row">
+          <button class="p" onclick="saveTag('${esc(t.tag)}')">Save</button>
+          <button onclick="togglePause('${esc(t.tag)}','${isPaused?"ACTIVE":"PAUSED"}')">${isPaused?"Resume Card":"Pause Card"}</button>
+          <a href="./alert.html?tag=${encodeURIComponent(t.tag)}" style="font-size:12px;margin-left:auto">Alert page →</a>
+        </div>
+      </div>`;
+    }).join(""):`<section>No QR tags are linked to this email yet.</section>`;
+
+    $("logsBody").innerHTML=logs.length?logs.map(l=>`<tr><td style="white-space:nowrap">${esc(l.timestamp)}</td><td><b>${esc(l.tag)}</b></td><td>${esc(l.type)}</td><td>${esc(l.message)}</td></tr>`).join(""):`<tr><td colspan="4" style="color:var(--muted)">No alerts recorded yet.</td></tr>`;
+    note("");
+  }catch(e){note(e.message,true)}
+}
+
+window.saveTag=async tag=>{
+  try{
+    await api("owner_update_tag",{tag,label:$(`lbl_${tag}`).value.trim(),route:$(`rt_${tag}`).value});
+    note(`${tag} updated.`);load();
+  }catch(e){note(e.message,true)}
+};
+
+window.togglePause=async(tag,nextStatus)=>{
+  try{
+    await api("owner_update_tag",{tag,status:nextStatus});
+    note(`${tag} set to ${nextStatus}.`);load();
+  }catch(e){note(e.message,true)}
+};
+
+$("refreshBtn").onclick=load;
+$("outBtn").onclick=()=>{localStorage.removeItem(OWNER_KEY);location.href="./login.html"};
+load();
+})();
+</script>
+</body>
+</html>
