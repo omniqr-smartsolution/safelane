@@ -1,394 +1,575 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
-<title>OmniQR • SafeLane Admin</title>
-<style>
-:root{--bg:#f6f3ec;--surface:#fffdf9;--surface-2:#efeae0;--border:#ddd6c9;--ink:#0f1e2e;--muted:#516273;--teal:#0f766e;--on:#fff;--bad:#b42318;--ok:#15803d;color-scheme:light}
-[data-theme=night]{--bg:#070f1a;--surface:#0e1b2d;--surface-2:#13233a;--border:#20324b;--ink:#f8fafc;--muted:#9fb0c5;--teal:#14b8a6;--on:#04110f;--bad:#ff8a80;--ok:#22c55e;color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
-.mark{font-weight:800;font-size:17px;margin-right:auto}a{color:var(--teal);text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}
-main{max-width:1200px;margin:auto;padding:20px}h2{font-size:17px;margin:0 0 10px}
-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-button,input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;max-width:100%}
-button{cursor:pointer;font-weight:600}button.p{background:var(--teal);border-color:var(--teal);color:var(--on)}button.d{color:var(--bad)}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
-.kpis div{background:var(--surface);padding:12px 14px}.kpis b{display:block;font-size:22px}.kpis span,small,.m{color:var(--muted)}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}th{color:var(--muted);font-weight:600}
-.tag{padding:2px 8px;border-radius:99px;background:var(--surface-2);font-size:12px;font-weight:600}
-.note{background:var(--surface-2);border-left:4px solid var(--teal);padding:10px 12px;border-radius:6px;margin-bottom:12px}.note.e{border-color:var(--bad)}
-dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:18px;width:min(620px,95vw)}dialog::backdrop{background:#0008}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}label{display:grid;gap:3px;color:var(--muted)}
-#gate{max-width:380px;margin:8vh auto}#gate input,#gate button{width:100%;margin-top:8px}
-.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OmniQR • SafeLane Admin Console</title>
+  <meta name="theme-color" id="themeColorMeta" content="#f6f3ec" />
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var WA_BACKUP_URL = "https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
+      window.OMNI_CONFIG = Object.assign({}, window.OMNI_CONFIG || {}, {
+        ENV: "safelane-backup-wa",
+        API_URL: WA_BACKUP_URL,
+        submitEndpoint: WA_BACKUP_URL,
+        WA_BACKUP_URL: WA_BACKUP_URL,
+        THEME_KEY: (window.OMNI_CONFIG && (window.OMNI_CONFIG.THEME_KEY || window.OMNI_CONFIG.themeKey)) || "omniqr_theme"
+      });
+      try {
+        if (localStorage.getItem(window.OMNI_CONFIG.THEME_KEY) === "night") {
+          document.documentElement.setAttribute("data-theme", "night");
+          var meta = document.getElementById("themeColorMeta");
+          if (meta) meta.setAttribute("content", "#070f1a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ec; --surface: #fffdf9; --surface-2: #efeae0; --border: #ddd6c9;
+      --ink: #0f1e2e; --muted: #516273; --teal: #0f766e; --teal-text: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.1); --danger: #b91c1c; --warn: #b45309; --ok: #15803d;
+      --header-bg: rgba(246, 243, 236, 0.92); --radius: 14px;
+    }
+    [data-theme="night"] {
+      --bg: #070f1a; --surface: #0e1b2d; --surface-2: #13233a; --border: #20324b;
+      --ink: #f8fafc; --muted: #94a3b8; --teal: #14b8a6; --teal-text: #5eead4;
+      --teal-soft: rgba(20, 184, 166, 0.15); --danger: #ef4444; --warn: #fbbf24; --ok: #22c55e;
+      --header-bg: rgba(7, 15, 26, 0.92);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100dvh; padding-bottom: 48px;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+    .site-header {
+      position: sticky; top: 0; z-index: 40; background: var(--header-bg);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .nav-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
+    .nav-link { color: var(--muted); padding: 6px 8px; border-radius: 8px; }
+    .nav-link:hover, .nav-link.active { color: var(--teal-text); background: var(--teal-soft); }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .auth-box { max-width: 440px; margin: 24px auto; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 13.5px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--teal-text); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .toolbar input, .toolbar select {
+      padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--ink); font-size: 13px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--teal-soft); color: var(--teal-text); }
+    .banner { padding: 10px 12px; border-radius: 10px; font-size: 12.5px; margin-bottom: 12px; display: none; }
+    .banner.show { display: block; }
+    .banner.err { background: rgba(185, 28, 28, 0.12); border: 1px solid var(--danger); color: var(--danger); }
+    .banner.ok { background: rgba(21, 128, 61, 0.12); border: 1px solid var(--ok); color: var(--ok); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(7, 15, 26, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 540px; max-height: 90dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; word-break: break-all; }
+  </style>
 </head>
 <body>
-<header>
-<span class="mark">OmniQR • SafeLane</span>
-<nav><a href="./index.html">Home</a><a href="./activate.html">Activate</a><a href="./alert.html">Alert</a><a href="./login.html">Owner login</a><a href="./dashboard.html">Admin</a><a href="./legal.html">Legal</a></nav>
-<button id="themeBtn"></button><button id="outBtn" hidden>Sign out</button>
-</header>
-<main>
-<div id="msg" role="status"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="nav-group">
+        <a href="./index.html" class="nav-link">OmniQR Admin</a>
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./activate.html" class="nav-link">Activate</a>
+        <a href="./alert.html" class="nav-link">Alert</a>
+        <a href="./login.html" class="nav-link">Login</a>
+        <a href="./dashboard.html" class="nav-link active">Dashboard</a>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="btn" id="themeBtn">Day / Night</button>
+        <button type="button" class="btn" id="logoutBtn" style="display:none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
 
-<section id="gate">
-<h2>Admin sign in</h2>
-<form id="loginForm">
-<input id="email" type="text" placeholder="Admin username or email" autocomplete="username" required>
-<input id="pass" type="password" placeholder="Passcode or session token" autocomplete="current-password" required>
-<button class="p">Sign in</button>
-</form>
-<button id="demoBtn" hidden>Open offline preview (sample data)</button>
-</section>
+  <main class="wrap">
+    <div id="statusBanner" class="banner"></div>
 
-<div id="app" hidden>
-<div class="kpis" id="kpis"></div>
+    <section id="authSection" class="card auth-box">
+      <h2 style="margin-bottom:4px;">Admin Sign In</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+        Password login ya Email OTP (<code>omniqrsolution@gmail.com</code>) se session start karein.
+      </p>
 
-<section>
-<div class="row" style="justify-content:space-between">
-<h2 style="margin:0">Owners and tags</h2>
-<button id="openDemoAlert" class="p">🚨 Send Demo / Test Alert</button>
-</div>
-<div class="row">
-<input id="q" type="search" placeholder="Search tag, owner or label" aria-label="Search">
-<select id="fc" aria-label="Category"></select><select id="fs" aria-label="Status"></select><select id="fp" aria-label="Plan"></select>
-<button id="clearFilters">Reset filters</button>
-<button id="csvO">Export owners CSV</button><button id="csvS">Export subscriptions CSV</button>
-</div>
-<div class="scroll"><table><thead><tr><th>Tag</th><th>Owner and item</th><th>Owner phone</th><th>Family phone</th><th>Route</th><th>Status</th><th>Plan</th><th>Last alert</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-</section>
+      <div class="field">
+        <label for="loginId">Username or Admin Email</label>
+        <input id="loginId" type="text" value="admin" placeholder="admin or omniqrsolution@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="passcode">Passcode</label>
+        <input id="passcode" type="password" placeholder="admin@123" />
+      </div>
+      <div class="row-2" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-primary" id="loginBtn">Sign In</button>
+        <button type="button" class="btn" id="sendOtpBtn">Send Email OTP</button>
+      </div>
 
-<section>
-<h2>Backup health &amp; real-time sync</h2>
-<div class="row"><code id="url"></code><button id="copy">Copy URL</button><button id="sync" class="p">Sync now</button><label class="row" style="margin:0"><input id="autoSync" type="checkbox" checked> Live sync (30s)</label></div>
-<div class="m">Target sheet: Backup_WA_Test_2026-12-23<br><span id="health">Not synced yet</span></div>
-</section>
-</div>
-</main>
+      <div id="otpBox" style="display:none;border-top:1px dashed var(--border);padding-top:12px;">
+        <div class="field">
+          <label for="otpInput">6-Digit OTP (omniqrsolution@gmail.com)</label>
+          <input id="otpInput" type="text" maxlength="6" placeholder="123456" />
+        </div>
+        <button type="button" class="btn btn-primary" id="verifyOtpBtn" style="width:100%;">Verify OTP &amp; Enter</button>
+      </div>
 
-<dialog id="drawer"></dialog>
-<dialog id="demoDialog"></dialog>
-<dialog id="ask"><p id="askText"></p><div class="row"><button id="yes" class="p">Confirm</button><button id="no">Cancel</button></div></dialog>
+      <div id="offlineBox" style="display:none;margin-top:12px;">
+        <button type="button" class="btn" id="offlineBtn" style="width:100%;">Open Offline Preview (No Save)</button>
+      </div>
+    </section>
 
-<script src="./config.js" onerror="this.remove()"></script>
-<script>
-(()=>{
-"use strict";
-const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
-window.OMNI_CONFIG=Object.freeze({ENV:"safelane-backup-wa",API_URL:URL_,submitEndpoint:URL_,WA_BACKUP_URL:URL_});
-const KEY="omniqr_backup_admin_token",DAY=864e5,TTL=30*60e3;
-const CATS=["VEH","KID","MED","GAT","KEY","BAG","PET","CRD","REV"];
-const ALERT_CATS=["VEH","KID","MED","GAT","KEY","BAG","PET"];
-const STATS=["ACTIVE","PAUSED","LOCKED","UNCLAIMED"],PLANS=["FOUNDING_FREE_1Y","ANNUAL_199","TRIAL","EXPIRED","COMPED"],ROUTES=["BOTH","OWNER","FAMILY"],PAY=["PAID","PENDING","FAILED","WAIVED"];
+    <section id="appSection" style="display:none;">
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Total Owners</div><div class="val" id="kpiOwners">0</div></div>
+        <div class="kpi"><div class="lbl">Active Tags</div><div class="val" id="kpiActive">0</div></div>
+        <div class="kpi"><div class="lbl">Paid / Free 1Y</div><div class="val" id="kpiPlans">0 / 0</div></div>
+        <div class="kpi"><div class="lbl">24h Alerts</div><div class="val" id="kpiAlerts">0</div></div>
+      </div>
 
-const ALERT_OPTIONS={
-  VEH:[
-    {id:"WRONG_PARKING",label:"🚨 Wrong parking / blocking (रास्ता/गेट रोक रही है)"},
-    {id:"HELPFUL_ALERT",label:"💡 Helpful alert (lights / window / tyre)"},
-    {id:"ACCIDENT_EMERGENCY",label:"🛑 Accident / hit or emergency (112)"},
-    {id:"REMARK_OTHER",label:"✍️ Remark / other (कस्टम संदेश)"}
-  ],
-  KID:[
-    {id:"KID_UNWELL",label:"🩺 Child unwell / needs medical help"},
-    {id:"KID_FOUND_SAFE",label:"✅ Child found safely"},
-    {id:"KID_LOST_GUARDIAN",label:"🧭 Lost child / needs guardian"},
-    {id:"SCHOOL_DESK",label:"🏫 At school / security desk"},
-    {id:"KID_REMARK",label:"✍️ Remark / other"}
-  ],
-  MED:[
-    {id:"ELDER_WALK_FALL",label:"👴 Senior / old-age walk fall or unwell"},
-    {id:"HOSPITAL_SHIFT",label:"🚑 Shifting to hospital / urgent care"},
-    {id:"ALLERGY_MED_CHECK",label:"💊 Allergy / medication check"},
-    {id:"CALL_FAMILY_NOW",label:"📲 Call family / caregiver immediately"},
-    {id:"MED_REMARK",label:"✍️ Remark / other"}
-  ],
-  GAT:[
-    {id:"GUEST_DOOR",label:"👋 Guest / visitor at door"},
-    {id:"DELIVERY_PARCEL",label:"📦 Delivery / parcel check-in"},
-    {id:"SERVICE_STAFF",label:"🛠️ Technician / service staff at gate"},
-    {id:"URGENT_DOOR",label:"⚡ Urgent gate / society check"},
-    {id:"GAT_REMARK",label:"✍️ Remark / other"}
-  ],
-  KEY:[
-    {id:"KEY_FOUND",label:"🗝️ Keys found / recovery"},
-    {id:"KEY_SECURITY_DESK",label:"🏢 Left at security / reception desk"},
-    {id:"KEY_REMARK",label:"✍️ Remark / other"}
-  ],
-  BAG:[
-    {id:"BAG_FOUND",label:"💼 Bag / item found"},
-    {id:"BAG_SECURITY_DESK",label:"🛡️ Handed to security / lost-and-found"},
-    {id:"BAG_REMARK",label:"✍️ Remark / other"}
-  ],
-  PET:[
-    {id:"PET_FOUND_SAFE",label:"🐶 Pet found / safe nearby"},
-    {id:"PET_INJURED",label:"🏥 Pet injured / needs vet help"},
-    {id:"PET_LOST",label:"📍 Pet wandering / needs owner"},
-    {id:"PET_REMARK",label:"✍️ Remark / other"}
-  ]
-};
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <strong>Backup Webhook &amp; Sheet Health</strong>
+            <div class="mono" id="endpointText"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="copyUrlBtn">Copy URL</button>
+            <button type="button" class="btn btn-primary" id="refreshBtn">Sync Now</button>
+            <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);" id="syncMeta">Sheet: Backup_WA_Test_2026-12-23 • Ready</div>
+      </div>
 
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const digits=v=>String(v||"").replace(/\D/g,"").slice(-10);
-const mask=v=>{const d=String(v||"").replace(/\D/g,"");return d?"••••••"+d.slice(-4):"Not set"};
-const iso=t=>new Date(t).toISOString().slice(0,10);
-const when=v=>v?new Date(v).toLocaleString("en-IN"):"Never";
-const opts=(a,v,all)=>(all?`<option value="">${all}</option>`:"")+a.map(x=>`<option value="${esc(x)}"${x===v?" selected":""}>${esc(x)}</option>`).join("");
-let session=null,owners=[],overview={},demo=false,pollTimer=null;
+      <div class="card">
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search tag, owner, label..." style="flex:1;min-width:200px;" />
+          <select id="catFilter">
+            <option value="">All Categories</option>
+            <option value="VEH">VEH</option><option value="KID">KID</option><option value="MED">MED</option>
+            <option value="GAT">GAT</option><option value="KEY">KEY</option><option value="BAG">BAG</option>
+            <option value="PET">PET</option><option value="CRD">CRD</option><option value="REV">REV</option>
+          </select>
+          <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="ACTIVE">ACTIVE</option><option value="PAUSED">PAUSED</option>
+            <option value="LOCKED">LOCKED</option><option value="UNCLAIMED">UNCLAIMED</option>
+          </select>
+        </div>
 
-function note(text,bad,retry){
-  const m=$("msg");m.innerHTML=text?`<div class="note${bad?" e":""}">${esc(text)} </div>`:"";
-  if(retry){const b=document.createElement("button");b.textContent="Retry";b.onclick=()=>{note("");retry()};m.firstChild.append(b)}
-}
-function confirmBox(text){
-  return new Promise(res=>{
-    const d=$("ask");$("askText").textContent=text;d.returnValue="";
-    $("yes").onclick=()=>d.close("y");$("no").onclick=()=>d.close();
-    d.onclose=()=>res(d.returnValue==="y");d.showModal();
-  });
-}
-async function api(action,data={}){
-  const c=new AbortController(),timer=setTimeout(()=>c.abort(),20000);
-  let r,j;
-  try{
-    r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,token:session&&session.token,...data}),signal:c.signal});
-  }catch(e){const x=new Error("Could not reach the backup service.");x.offline=true;throw x}
-  finally{clearTimeout(timer)}
-  try{j=await r.json()}catch(e){throw new Error("The service sent an unreadable reply.")}
-  if(j.code==401||j.code==="UNAUTHORIZED"){signOut("Session expired. Sign in again.");throw new Error("Session expired. Sign in again.")}
-  if(!r.ok||(j.ok!==true&&j.success!==true))throw new Error(j.error||j.message||"The service rejected the request.");
-  return j;
-}
-function clean(o){
-  return{tag:String(o.tag||o.tagId||""),name:o.name||o.ownerName||"",label:o.label||"",cat:String(o.category||"").toUpperCase(),status:o.status||"UNCLAIMED",route:o.route||"BOTH",
-  phone:mask(o.ownerPhone),family:mask(o.familyPhone),lastAlert:o.lastAlert||"",plan:o.plan||"TRIAL",cycle:o.billingCycle||"YEARLY",start:String(o.startDate||"").slice(0,10),expiry:String(o.expiryDate||"").slice(0,10),auto:o.autoRenew===true||o.autoRenew==="TRUE",pay:o.paymentStatus||"PENDING",invoice:o.invoiceRef||""};
-}
-function sample(){
-  const now=Date.now();
-  return CATS.map((c,i)=>clean({tag:`DEMO-${c}-00${i+1}`,ownerName:"Sample owner "+(i+1),label:c+" sample item",category:c,status:STATS[i%4],route:ROUTES[i%3],ownerPhone:"000000100"+i,familyPhone:"000000200"+i,lastAlert:i%2?new Date(now-i*36e5).toISOString():"",plan:PLANS[i%5],startDate:iso(now-300*DAY),expiryDate:iso(now+(i*12-10)*DAY),paymentStatus:PAY[i%4]}));
-}
-async function sync(silent=false){
-  if(demo){owners=owners.length?owners:sample();overview={alerts24h:4};$("health").textContent="Offline preview: nothing is sent or saved.";return render()}
-  const t=performance.now();if(!silent)$("health").textContent="Syncing…";
-  try{
-    const[a,b]=await Promise.all([api("admin_overview"),api("admin_owners")]);
-    const list=b.owners||b.data;
-    if(!Array.isArray(list))throw new Error("The owner list is missing from the reply.");
-    overview=a.overview||a.data||{};owners=list.map(clean);
-    const dot=document.createElement("span");dot.className="live-dot";
-    $("health").innerHTML="";$("health").append(dot,`Last sync ${when(Date.now())}, latency ${Math.round(performance.now()-t)} ms • ${owners.length} tags`);
-    if($("msg").querySelector(".e"))note("");
-    render();
-  }catch(e){$("health").textContent="Last sync failed";if(session&&!silent)note(e.message,true,sync)}
-}
-const filtered=()=>{
-  const q=$("q").value.trim().toLowerCase();
-  return owners.filter(o=>(!q||[o.tag,o.name,o.label].join(" ").toLowerCase().includes(q))&&(!$("fc").value||o.cat===$("fc").value)&&(!$("fs").value||o.status===$("fs").value)&&(!$("fp").value||o.plan===$("fp").value));
-};
-function render(){
-  const count=f=>owners.filter(f).length,today=iso(Date.now()),soon=iso(Date.now()+30*DAY);
-  const paid=count(o=>o.plan==="ANNUAL_199"&&o.pay==="PAID"&&(!o.expiry||o.expiry>=today));
-  const k=[["Total owners",overview.totalOwners??new Set(owners.filter(o=>o.status!=="UNCLAIMED").map(o=>o.name||o.tag)).size],
-  ["Active / paused or locked",count(o=>o.status==="ACTIVE")+" / "+count(o=>o.status==="PAUSED"||o.status==="LOCKED")],
-  ["Founding free users",count(o=>o.plan==="FOUNDING_FREE_1Y")],["Paid subscribers",paid],
-  ["Renewals due in 30 days",count(o=>o.plan==="ANNUAL_199"&&o.expiry>=today&&o.expiry<=soon)],
-  ["MRR / ARR estimate","₹"+Math.round(paid*199/12)+" / ₹"+paid*199],["Alerts in 24h",overview.alerts24h??"—"]];
-  $("kpis").innerHTML=k.map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join("");
-  $("rows").innerHTML=filtered().map(o=>`<tr><td><b>${esc(o.tag)}</b><br><small>${esc(o.cat)}</small></td><td>${esc(o.name||"Unclaimed")}<br><small>${esc(o.label)}</small></td><td>${o.phone}</td><td>${o.family}</td><td>${esc(o.route)}</td><td><span class="tag">${esc(o.status)}</span></td><td>${esc(o.plan)}<br><small>${esc(o.expiry)}</small></td><td>${esc(when(o.lastAlert))}</td><td><button data-tag="${esc(o.tag)}">Manage</button> <button data-demo="${esc(o.tag)}">Demo alert</button> <a href="./alert.html?tag=${encodeURIComponent(o.tag)}">Alert page</a></td></tr>`).join("")||'<tr><td colspan="9">No tags match. Click "Reset filters" or sync again.</td></tr>';
-}
-function optionHtml(cat,selectedId){
-  const list=ALERT_OPTIONS[cat]||ALERT_OPTIONS.VEH;
-  return list.map(x=>`<option value="${esc(x.id)}"${x.id===selectedId?" selected":""}>${esc(x.label)}</option>`).join("");
-}
-function openDemoAlert(presetTag="",presetCat=""){
-  const d=$("demoDialog");
-  const initCat=ALERT_CATS.includes(presetCat)?presetCat:"VEH";
-  const tagOptions=`<option value="">Type custom Tag ID below</option>`+owners.map(o=>`<option value="${esc(o.tag)}" data-cat="${esc(o.cat)}"${o.tag===presetTag?" selected":""}>${esc(o.tag)} (${esc(o.cat)} • ${esc(o.name||"Unclaimed")})</option>`).join("");
-  d.innerHTML=`<div class="row"><h2 style="margin:0 auto 0 0">Admin Demo / Test Alert</h2><button id="dx">Close</button></div>
-  <div id="dmsg" role="alert" style="color:var(--bad)"></div>
-  <div class="grid">
-    <label>Select registered user/tag<select id="dTagSel">${tagOptions}</select></label>
-    <label>Or Tag ID<input id="dTag" value="${esc(presetTag||"OMN-VEH-001")}" placeholder="e.g. OMN-KID-001"></label>
-    <label>Category (Admin full selector)<select id="dCat">${opts(ALERT_CATS,initCat)}</select></label>
-    <label>Alert option (full list)<select id="dReason">${optionHtml(initCat,"")}</select></label>
-    <label>Route<select id="dRoute">${opts(["BOTH","OWNER","FAMILY","DIAL_112_FAMILY"],"BOTH")}</select></label>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag</th><th>Owner</th><th>Label</th><th>Cat</th><th>Status</th>
+                <th>Route</th><th>Phones</th><th>Plan</th><th>Payment</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ownersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="drawerModal">
+    <div class="modal">
+      <h3 id="drawerTitle" style="margin-bottom:10px;">Manage Tag</h3>
+      <div class="row-2">
+        <div class="field"><label>Label</label><input id="dLabel" type="text" /></div>
+        <div class="field">
+          <label>Status</label>
+          <select id="dStatus">
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="PAUSED">PAUSED</option>
+            <option value="LOCKED">LOCKED</option>
+            <option value="RESET_CLAIM">RESET_CLAIM</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Route</label><input id="dRoute" type="text" /></div>
+        <div class="field"><label>Plan Tier</label><input id="dPlan" type="text" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Owner Phone (10-digit)</label><input id="dOwnerPhone" type="text" maxlength="10" /></div>
+        <div class="field"><label>Family Phone (10-digit)</label><input id="dFamilyPhone" type="text" maxlength="10" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Payment Status</label><input id="dPayStatus" type="text" /></div>
+        <div class="field"><label>Expiry Date</label><input id="dExpiry" type="text" placeholder="YYYY-MM-DD" /></div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-primary" id="saveOwnerBtn">Save Owner</button>
+        <button type="button" class="btn" id="saveSubBtn">Save Subscription</button>
+        <button type="button" class="btn" id="testPingBtn">Test Ping</button>
+        <button type="button" class="btn" id="demoAlertBtn">Send Demo Alert</button>
+        <button type="button" class="btn btn-danger" id="closeDrawerBtn">Close</button>
+      </div>
+
+      <div style="margin-top:14px;">
+        <strong style="font-size:12px;">Recent Logs</strong>
+        <div id="drawerLogs" class="mono" style="margin-top:6px;color:var(--muted);">No logs loaded.</div>
+      </div>
+    </div>
   </div>
-  <label style="margin-top:10px">Demo note (optional)<input id="dNote" placeholder="Demo alert for client walkthrough"></label>
-  <div class="row" style="margin-top:12px"><button class="p" id="dSend">Send Demo Alert</button></div>`;
-  d.showModal();
-  $("dx").onclick=()=>d.close();
-  $("dCat").onchange=()=>{ $("dReason").innerHTML=optionHtml($("dCat").value,""); };
-  $("dTagSel").onchange=()=>{
-    const opt=$("dTagSel").selectedOptions[0];
-    if(opt&&opt.value){
-      $("dTag").value=opt.value;
-      const c=opt.dataset.cat;
-      if(ALERT_CATS.includes(c)){$("dCat").value=c;$("dReason").innerHTML=optionHtml(c,"");}
-    }
-  };
-  $("dSend").onclick=async()=>{
-    const tag=$("dTag").value.trim().toUpperCase();
-    const cat=$("dCat").value;
-    const reasonId=$("dReason").value;
-    const reasonLabel=$("dReason").selectedOptions[0]?.textContent||reasonId;
-    const route=$("dRoute").value;
-    const noteText=$("dNote").value.trim();
-    if(!tag){$("dmsg").textContent="Enter a Tag ID.";return;}
-    if(demo){d.close();note(`Demo alert queued in preview for ${tag} (${cat}: ${reasonLabel}).`);return;}
-    try{
-      await api("admin_send_test_alert",{tag,category:cat,reasonId,reasonLabel,route,note:noteText,demo:true});
-      d.close();note(`Demo alert sent for ${tag} (${cat}).`);sync(true);
-    }catch(e){$("dmsg").textContent=e.message;}
-  };
-}
-async function save(o,action,data,local){
-  try{
-    if(!demo)await api(action,{tag:o.tag,...data});
-    Object.assign(o,local);render();$("drawer").close();
-    note(demo?"Changed in preview only.":"Saved.");
-    if(!demo)sync(true);
-  }catch(e){const x=$("dmsg");if(x)x.textContent=e.message}
-}
-function open_(o){
-  const d=$("drawer");
-  const catForAlert=ALERT_CATS.includes(o.cat)?o.cat:"VEH";
-  d.innerHTML=`<div class="row"><h2 style="margin:0 auto 0 0">${esc(o.tag)}</h2><button id="x">Close</button></div>
-  <div id="dmsg" role="alert" style="color:var(--bad)"></div>
-  <div class="grid"><label>Item or vehicle label<input id="eLabel" value="${esc(o.label)}"></label>
-  <label>Category (locked at activation)<input value="${esc(o.cat)}" readonly></label>
-  <label>Default alert route<select id="eRoute">${opts(ROUTES,o.route)}</select></label>
-  <label>Account status<select id="eStatus">${opts([...STATS,"RESET_CLAIM"],o.status)}</select></label>
-  <label>New owner mobile (now ${o.phone})<input id="eOwn" inputmode="tel" autocomplete="off"></label>
-  <label>New family mobile (now ${o.family})<input id="eFam" inputmode="tel" autocomplete="off"></label></div>
-  <small>To change a number, enter both so they can be compared.</small>
-  <div class="row"><button class="p" id="sOwner">Save tag</button><button id="ping">Send test ping</button><button id="demoOne">Demo alert (all options)</button><button id="logs">View logs</button></div><div id="logBox"></div>
-  <h2>Subscription</h2>
-  <div class="grid"><label>Plan<select id="ePlan">${opts(PLANS,o.plan)}</select></label>
-  <label>Billing cycle<select id="eCycle">${opts(["YEARLY","ONE_TIME","NONE"],o.cycle)}</select></label>
-  <label>Start date<input id="eStart" type="date" value="${esc(o.start)}"></label>
-  <label>Renewal or expiry date<input id="eExp" type="date" value="${esc(o.expiry)}"></label>
-  <label>Payment status<select id="ePay">${opts(PAY,o.pay)}</select></label>
-  <label>Invoice or receipt ref<input id="eInv" value="${esc(o.invoice)}"></label>
-  <label>Coupon code<input id="eCoupon"></label>
-  <label>Days to extend<input id="eDays" type="number" min="1" max="366" value="30"></label></div>
-  <label class="row"><input id="eAuto" type="checkbox"${o.auto?" checked":""}> Auto-renew</label>
-  <div class="row"><button class="p" id="sSub">Save subscription</button><button id="extend">Extend</button><button id="renew">Mark renewal paid</button><button id="comp" class="d">Apply coupon or comp</button><button id="refund" class="d">Record refund</button></div>`;
-  d.showModal();
-  const v=id=>$(id).value.trim(),err=t=>$("dmsg").textContent=t;
-  const sub=()=>({plan:v("ePlan"),cycle:v("eCycle"),start:v("eStart"),expiry:v("eExp"),pay:v("ePay"),invoice:v("eInv"),auto:$("eAuto").checked});
-  const sendSub=async(op,patch,ask)=>{
-    if(ask&&!await confirmBox(ask))return;
-    const s={...sub(),...patch};
-    save(o,"admin_update_subscription",{op,plan:s.plan,billingCycle:s.cycle,startDate:s.start,expiryDate:s.expiry,paymentStatus:s.pay,invoiceRef:s.invoice,autoRenew:s.auto,coupon:v("eCoupon")},s);
-  };
-  const base=()=>{const t=iso(Date.now()),e=v("eExp");return new Date(e>t?e:t)};
-  $("x").onclick=()=>d.close();
-  $("demoOne").onclick=()=>{d.close();openDemoAlert(o.tag,catForAlert);};
-  $("sOwner").onclick=async()=>{
-    const a=v("eOwn"),b=v("eFam"),status=v("eStatus"),data={label:v("eLabel"),route:v("eRoute"),status};
-    if(a||b){
-      if(digits(a).length!==10||digits(b).length!==10)return err("Enter both numbers, 10 digits each.");
-      if(digits(a)===digits(b))return err("Owner and family mobile cannot be the same.");
-      data.ownerPhone=digits(a);data.familyPhone=digits(b);
-    }
-    if(status!==o.status&&status==="LOCKED"&&!await confirmBox(`Lock ${o.tag}? Alerts for this tag may stop.`))return;
-    if(status==="RESET_CLAIM"&&!await confirmBox(`Revoke the claim on ${o.tag}? The owner will need to activate again.`))return;
-    const local={label:data.label,route:data.route,status:status==="RESET_CLAIM"?"UNCLAIMED":status};
-    if(a){local.phone=mask(data.ownerPhone);local.family=mask(data.familyPhone)}
-    save(o,"admin_update_owner",data,local);
-  };
-  $("sSub").onclick=()=>{
-    const s=sub(),risky=s.plan!==o.plan||s.pay!==o.pay;
-    sendSub("update",{},risky&&`Change plan or payment status for ${o.tag}?`);
-  };
-  $("extend").onclick=()=>{
-    const n=Number(v("eDays"));
-    if(!Number.isInteger(n)||n<1||n>366)return err("Enter 1 to 366 days.");
-    sendSub("extend",{expiry:iso(+base()+n*DAY)},`Extend ${o.tag} by ${n} days?`);
-  };
-  $("renew").onclick=()=>{const t=base();t.setUTCFullYear(t.getUTCFullYear()+1);sendSub("renew",{plan:"ANNUAL_199",cycle:"YEARLY",pay:"PAID",expiry:iso(t)},`Mark ₹199 renewal paid for ${o.tag}?`)};
-  $("comp").onclick=()=>sendSub("comp",{plan:"COMPED",pay:"WAIVED",auto:false},`Comp ${o.tag}? Payment will be waived.`);
-  $("refund").onclick=()=>sendSub("refund",{plan:"EXPIRED",pay:"WAIVED",auto:false},`Record a refund for ${o.tag}? The plan will expire. No money is moved from here.`);
-  $("ping").onclick=async()=>{
-    if(demo)return err("Test pings are off in preview.");
-    if(!await confirmBox(`Send a test alert for ${o.tag}? Contacts may receive a message.`))return;
-    try{await api("admin_update_owner",{tag:o.tag,op:"test_ping"});err("Test ping requested.")}catch(e){err(e.message)}
-  };
-  $("logs").onclick=async()=>{
-    const box=$("logBox");box.textContent="Loading…";
-    try{
-      const r=demo?{logs:[]}:await api("admin_logs",{tag:o.tag}),a=r.logs||r.data||[];
-      box.innerHTML=a.slice(0,20).map(l=>`<div class="note">${esc(when(l.time||l.timestamp))}: ${esc(l.type||"Alert")} ${esc(String(l.message||"").replace(/\+?\d[\d\s-]{8,}\d/g,"[number hidden]"))}</div>`).join("")||"No recent logs.";
-    }catch(e){box.textContent=e.message}
-  };
-}
-function csv(name,cols){
-  const cell=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const text=[cols,...filtered().map(o=>cols.map(c=>o[c]))].map(r=>r.map(cell).join(",")).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv"}));a.download=`safelane-${name}-${iso(Date.now())}.csv`;a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function startPolling(){
-  clearInterval(pollTimer);
-  pollTimer=setInterval(()=>{if(session&&!demo&&$("autoSync").checked)sync(true);},30000);
-}
-function start(s){
-  session=s;demo=!!s.demo;
-  $("gate").hidden=true;$("app").hidden=false;$("outBtn").hidden=false;
-  sync(false);startPolling();
-}
-function signOut(text){
-  clearInterval(pollTimer);
-  localStorage.removeItem(KEY);session=null;owners=[];demo=false;
-  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
-  $("rows").innerHTML=$("kpis").innerHTML=$("drawer").innerHTML="";
-  $("app").hidden=$("outBtn").hidden=true;$("gate").hidden=false;$("demoBtn").hidden=true;
-  note(text||"");
-}
-$("loginForm").onsubmit=async e=>{
-  e.preventDefault();note("Checking…");$("demoBtn").hidden=true;
-  try{
-    const r=await api("admin_login",{email:$("email").value.trim(),passcode:$("pass").value});
-    if(!r.token)throw new Error("Sign-in reply had no session token.");
-    const s={token:r.token,exp:Math.min(Number(r.expiresAt)||Infinity,Date.now()+TTL)};
-    localStorage.setItem(KEY,JSON.stringify(s));$("pass").value="";note("");start(s);
-  }catch(x){note(x.message,true);$("demoBtn").hidden=!x.offline}
-};
-$("demoBtn").onclick=()=>{note("Offline preview with sample data.");start({demo:true,exp:Date.now()+TTL})};
-$("outBtn").onclick=()=>signOut("Signed out.");
-$("sync").onclick=()=>sync(false);
-$("openDemoAlert").onclick=()=>openDemoAlert("","VEH");
-$("clearFilters").onclick=()=>{$("q").value=$("fc").value=$("fs").value=$("fp").value="";render();};
-$("copy").onclick=()=>navigator.clipboard.writeText(URL_).then(()=>note("URL copied."),()=>note("Copy failed.",true));
-$("url").textContent=URL_.slice(0,42)+"…"+URL_.slice(-10);
-$("fc").innerHTML=opts(CATS,"","All categories");$("fs").innerHTML=opts(STATS,"","All statuses");$("fp").innerHTML=opts(PLANS,"","All plans");
-["q","fc","fs","fp"].forEach(i=>$(i).oninput=render);
-$("rows").onclick=e=>{
-  const t=e.target.dataset.tag;if(t){const o=owners.find(x=>x.tag===t);if(o)open_(o);return;}
-  const dm=e.target.dataset.demo;if(dm){const o=owners.find(x=>x.tag===dm);openDemoAlert(dm,o?o.cat:"VEH");}
-};
-$("csvO").onclick=()=>csv("owners",["tag","name","label","cat","status","route","phone","family","lastAlert"]);
-$("csvS").onclick=()=>csv("subscriptions",["tag","name","plan","cycle","start","expiry","auto","pay","invoice"]);
-function theme(t){
-  const night=t==="night";
-  document.documentElement.dataset.theme=night?"night":"day";
-  $("themeColorMeta").content=night?"#070f1a":"#f6f3ec";
-  $("themeBtn").textContent=night?"Day mode":"Night mode";
-}
-theme(localStorage.getItem("omniqr_theme"));
-$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="night"?"day":"night";localStorage.setItem("omniqr_theme",t);theme(t)};
-addEventListener("storage",e=>{if(e.key==="omniqr_theme")theme(e.newValue);if(e.key===KEY&&!e.newValue&&session&&!demo)signOut("Signed out in another tab.")});
-setInterval(()=>{if(session&&Date.now()>session.exp)signOut("Session expired. Sign in again.")},15000);
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.token&&s.exp>Date.now())start(s)}catch(e){localStorage.removeItem(KEY)}
-})();
-</script>
+
+  <script>
+    (function () {
+      "use strict";
+      var ENDPOINT = (window.OMNI_CONFIG && (window.OMNI_CONFIG.WA_BACKUP_URL || window.OMNI_CONFIG.API_URL)) ||
+        "https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
+      var TOKEN_KEY = "omniqr_backup_admin_token";
+      var THEME_KEY = (window.OMNI_CONFIG && window.OMNI_CONFIG.THEME_KEY) || "omniqr_theme";
+      var owners = [];
+      var activeTag = "";
+      var offlineMode = false;
+
+      document.getElementById("endpointText").textContent = ENDPOINT;
+
+      function banner(msg, isErr) {
+        var el = document.getElementById("statusBanner");
+        el.textContent = msg;
+        el.className = "banner show " + (isErr ? "err" : "ok");
+      }
+
+      function getSession() {
+        try {
+          var raw = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed.token || Number(parsed.expiresAt || 0) <= Date.now()) return null;
+          return parsed;
+        } catch (e) { return null; }
+      }
+
+      function setSession(token, expiresAt) {
+        var payload = JSON.stringify({ token: token, expiresAt: Number(expiresAt || Date.now() + 1800000) });
+        try { sessionStorage.setItem(TOKEN_KEY, payload); localStorage.setItem(TOKEN_KEY, payload); } catch (e) {}
+      }
+
+      function clearSession() {
+        try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      }
+
+      async function api(payload) {
+        var res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      function escCsv(v) {
+        var s = String(v == null ? "" : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function renderOwners() {
+        var q = document.getElementById("searchInput").value.trim().toLowerCase();
+        var cat = document.getElementById("catFilter").value;
+        var st = document.getElementById("statusFilter").value;
+        var list = owners.filter(function (o) {
+          var matchQ = !q || [o.tag, o.ownerName, o.label, o.category].join(" ").toLowerCase().indexOf(q) !== -1;
+          var matchC = !cat || o.category === cat;
+          var matchS = !st || o.status === st;
+          return matchQ && matchC && matchS;
+        });
+
+        var tbody = document.getElementById("ownersBody");
+        tbody.innerHTML = list.map(function (o) {
+          return "<tr>" +
+            "<td><a href='./alert.html?tag=" + encodeURIComponent(o.tag) + "'><b>" + o.tag + "</b></a></td>" +
+            "<td>" + (o.ownerName || "-") + "</td>" +
+            "<td>" + (o.label || "-") + "</td>" +
+            "<td><span class='badge'>" + (o.category || "-") + "</span></td>" +
+            "<td>" + (o.status || "-") + "</td>" +
+            "<td>" + (o.route || "-") + "</td>" +
+            "<td>" + (o.ownerPhone || "-") + " / " + (o.familyPhone || "-") + "</td>" +
+            "<td>" + (o.plan || "-") + "</td>" +
+            "<td>" + (o.paymentStatus || "-") + "</td>" +
+            "<td><button type='button' class='btn' data-open-tag='" + o.tag + "'>Manage</button></td>" +
+          "</tr>";
+        }).join("") || "<tr><td colspan='10'>No records found.</td></tr>";
+
+        tbody.querySelectorAll("[data-open-tag]").forEach(function (btn) {
+          btn.onclick = function () { openDrawer(btn.getAttribute("data-open-tag")); };
+        });
+      }
+
+      async function syncAll() {
+        var sess = getSession();
+        if (!sess && !offlineMode) return;
+        if (offlineMode) {
+          owners = [
+            { tag: "OMN-VEH-001", ownerName: "Demo Owner", label: "MH01AB1234", category: "VEH", status: "ACTIVE", route: "BOTH", ownerPhone: "••••••1234", familyPhone: "••••••5678", plan: "FOUNDING_FREE_1Y", paymentStatus: "WAIVED" }
+          ];
+          document.getElementById("kpiOwners").textContent = "1";
+          document.getElementById("kpiActive").textContent = "1";
+          document.getElementById("kpiPlans").textContent = "0 / 1";
+          document.getElementById("kpiAlerts").textContent = "0";
+          renderOwners();
+          return;
+        }
+
+        var ov = await api({ action: "admin_overview", token: sess.token });
+        var ow = await api({ action: "admin_owners", token: sess.token });
+        if (!ov.ok || !ow.ok) {
+          clearSession();
+          showAuth();
+          banner("Session expired. Sign in again.", true);
+          return;
+        }
+        owners = ow.owners || [];
+        var activeCount = owners.filter(function (x) { return x.status === "ACTIVE"; }).length;
+        var paidCount = owners.filter(function (x) { return x.paymentStatus === "PAID"; }).length;
+        var freeCount = owners.filter(function (x) { return x.plan === "FOUNDING_FREE_1Y"; }).length;
+        document.getElementById("kpiOwners").textContent = String((ov.overview && ov.overview.totalOwners) || owners.length);
+        document.getElementById("kpiActive").textContent = String(activeCount);
+        document.getElementById("kpiPlans").textContent = paidCount + " / " + freeCount;
+        document.getElementById("kpiAlerts").textContent = String((ov.overview && ov.overview.alerts24h) || 0);
+        document.getElementById("syncMeta").textContent = "Sheet: Backup_WA_Test_2026-12-23 • Synced: " + new Date().toLocaleTimeString();
+        renderOwners();
+      }
+
+      function showApp() {
+        document.getElementById("authSection").style.display = "none";
+        document.getElementById("appSection").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "inline-block";
+        syncAll();
+      }
+
+      function showAuth() {
+        document.getElementById("authSection").style.display = "block";
+        document.getElementById("appSection").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "none";
+      }
+
+      async function openDrawer(tag) {
+        activeTag = tag;
+        var o = owners.find(function (x) { return x.tag === tag; }) || {};
+        document.getElementById("drawerTitle").textContent = "Manage " + tag;
+        document.getElementById("dLabel").value = o.label || "";
+        document.getElementById("dStatus").value = o.status || "ACTIVE";
+        document.getElementById("dRoute").value = o.route || "BOTH";
+        document.getElementById("dPlan").value = o.plan || "FOUNDING_FREE_1Y";
+        document.getElementById("dOwnerPhone").value = "";
+        document.getElementById("dFamilyPhone").value = "";
+        document.getElementById("dPayStatus").value = o.paymentStatus || "PENDING";
+        document.getElementById("dExpiry").value = o.expiryDate || "";
+        document.getElementById("drawerModal").classList.add("open");
+
+        var sess = getSession();
+        if (sess) {
+          var logsRes = await api({ action: "admin_logs", token: sess.token, tag: tag });
+          var rows = (logsRes.logs || []).slice(0, 8).map(function (l) {
+            return (l.timestamp || "") + " • " + (l.type || "") + " • " + (l.message || "");
+          });
+          document.getElementById("drawerLogs").innerHTML = rows.join("<br/>") || "No logs.";
+        }
+      }
+
+      document.getElementById("loginBtn").onclick = async function () {
+        var email = document.getElementById("loginId").value.trim();
+        var passcode = document.getElementById("passcode").value;
+        try {
+          var res = await api({ action: "admin_login", email: email, passcode: passcode });
+          if (res.ok && res.token) {
+            setSession(res.token, res.expiresAt);
+            banner("Signed in.");
+            showApp();
+          } else {
+            banner(res.error || "Sign-in rejected.", true);
+          }
+        } catch (e) {
+          document.getElementById("offlineBox").style.display = "block";
+          banner("Could not reach backup service.", true);
+        }
+      };
+
+      document.getElementById("sendOtpBtn").onclick = async function () {
+        var email = document.getElementById("loginId").value.trim() || "omniqrsolution@gmail.com";
+        try {
+          var res = await api({ action: "admin_request_otp", email: email });
+          if (res.ok) {
+            document.getElementById("otpBox").style.display = "block";
+            banner("OTP sent to " + email);
+          } else {
+            banner(res.error || "OTP failed.", true);
+          }
+        } catch (e) {
+          banner("OTP request failed.", true);
+        }
+      };
+
+      document.getElementById("verifyOtpBtn").onclick = async function () {
+        var email = document.getElementById("loginId").value.trim() || "omniqrsolution@gmail.com";
+        var otp = document.getElementById("otpInput").value.trim();
+        var res = await api({ action: "admin_verify_otp", email: email, otp: otp });
+        if (res.ok && res.token) {
+          setSession(res.token, res.expiresAt);
+          banner("OTP verified.");
+          showApp();
+        } else {
+          banner(res.error || "Invalid OTP.", true);
+        }
+      };
+
+      document.getElementById("offlineBtn").onclick = function () {
+        offlineMode = true;
+        showApp();
+      };
+
+      document.getElementById("logoutBtn").onclick = function () {
+        offlineMode = false;
+        clearSession();
+        showAuth();
+      };
+
+      document.getElementById("saveOwnerBtn").onclick = async function () {
+        var sess = getSession();
+        if (!sess) return;
+        var own = document.getElementById("dOwnerPhone").value.replace(/\D/g, "");
+        var fam = document.getElementById("dFamilyPhone").value.replace(/\D/g, "");
+        if ((own || fam) && own === fam) {
+          banner("Owner and family mobile cannot be the same.", true);
+          return;
+        }
+        var payload = {
+          action: "admin_update_owner", token: sess.token, tag: activeTag,
+          label: document.getElementById("dLabel").value.trim(),
+          status: document.getElementById("dStatus").value,
+          route: document.getElementById("dRoute").value.trim()
+        };
+        if (own.length === 10 && fam.length === 10) {
+          payload.ownerPhone = own;
+          payload.familyPhone = fam;
+        }
+        var res = await api(payload);
+        banner(res.ok ? "Owner updated." : (res.error || "Update failed."), !res.ok);
+        syncAll();
+      };
+
+      document.getElementById("saveSubBtn").onclick = async function () {
+        var sess = getSession();
+        if (!sess) return;
+        var res = await api({
+          action: "admin_update_subscription", token: sess.token, tag: activeTag, op: "update",
+          plan: document.getElementById("dPlan").value.trim(),
+          paymentStatus: document.getElementById("dPayStatus").value.trim(),
+          expiryDate: document.getElementById("dExpiry").value.trim()
+        });
+        banner(res.ok ? "Subscription updated." : (res.error || "Failed."), !res.ok);
+        syncAll();
+      };
+
+      document.getElementById("testPingBtn").onclick = async function () {
+        var sess = getSession();
+        if (!sess) return;
+        var res = await api({ action: "admin_update_owner", token: sess.token, tag: activeTag, op: "test_ping" });
+        banner(res.ok ? "Test ping mail sent." : (res.error || "Ping failed."), !res.ok);
+      };
+
+      document.getElementById("demoAlertBtn").onclick = async function () {
+        var sess = getSession();
+        if (!sess) return;
+        var o = owners.find(function (x) { return x.tag === activeTag; }) || {};
+        var res = await api({
+          action: "admin_send_test_alert", token: sess.token, tag: activeTag,
+          category: o.category || "VEH", reasonId: "DEMO_ALERT", reasonLabel: "Admin Demo Alert", route: "BOTH"
+        });
+        banner(res.ok ? "Demo alert sent & logged." : (res.error || "Failed."), !res.ok);
+        syncAll();
+      };
+
+      document.getElementById("closeDrawerBtn").onclick = function () {
+        document.getElementById("drawerModal").classList.remove("open");
+      };
+
+      document.getElementById("copyUrlBtn").onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(ENDPOINT);
+        banner("Backup endpoint copied.");
+      };
+
+      document.getElementById("refreshBtn").onclick = syncAll;
+      document.getElementById("searchInput").oninput = renderOwners;
+      document.getElementById("catFilter").onchange = renderOwners;
+      document.getElementById("statusFilter").onchange = renderOwners;
+
+      document.getElementById("exportCsvBtn").onclick = function () {
+        var headers = ["tag", "ownerName", "label", "category", "status", "route", "plan", "paymentStatus"];
+        var lines = [headers.join(",")].concat(owners.map(function (o) {
+          return headers.map(function (h) { return escCsv(o[h]); }).join(",");
+        }));
+        var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "safelane-backup-owners.csv";
+        a.click();
+      };
+
+      document.getElementById("themeBtn").onclick = function () {
+        var root = document.documentElement;
+        var isNight = root.getAttribute("data-theme") === "night";
+        if (isNight) {
+          root.removeAttribute("data-theme");
+          try { localStorage.setItem(THEME_KEY, "day"); } catch (e) {}
+        } else {
+          root.setAttribute("data-theme", "night");
+          try { localStorage.setItem(THEME_KEY, "night"); } catch (e) {}
+        }
+      };
+
+      if (getSession()) showApp();
+      else showAuth();
+    })();
+  </script>
 </body>
 </html>
