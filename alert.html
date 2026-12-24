@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniQR • SafeLane Instant Alert</title>
+  <style>
+    :root {
+      --bg: #071321;
+      --card: #0e2036;
+      --card-2: #132944;
+      --border: #1f3b5c;
+      --text: #f8fafc;
+      --muted: #9fb2c8;
+      --teal: #5eead4;
+      --teal-soft: rgba(94, 234, 212, 0.12);
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --ok: #22c55e;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #102a47 0%, var(--bg) 58%);
+      color: var(--text);
+      padding: 20px 14px 52px;
+    }
+    .wrap { max-width: 580px; margin: 0 auto; }
+    .brand-head { text-align: center; margin-bottom: 14px; }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      color: var(--teal); background: var(--teal-soft); border: 1px solid rgba(94,234,212,0.3);
+      letter-spacing: 0.6px; text-transform: uppercase;
+    }
+    .brand-title { margin: 8px 0 2px; font-size: 24px; font-weight: 800; }
+    .brand-sub { font-size: 12px; color: var(--muted); letter-spacing: 0.5px; }
+
+    .top-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; font-size: 13px;
+    }
+    .top-nav a { color: var(--teal); text-decoration: none; font-weight: 600; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tag-id { font-size: 19px; font-weight: 800; color: var(--teal); }
+    .pill {
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .lock-line { margin-top: 6px; font-size: 12.5px; color: #86efac; font-weight: 600; }
+    .meta { margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+    .preview-bar {
+      display: flex; gap: 7px; flex-wrap: wrap; align-items: center;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .preview-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .cat-chip {
+      border: 1px solid var(--border); background: var(--card-2); color: #e2e8f0;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .cat-chip.active {
+      border-color: var(--teal); color: var(--teal); background: var(--teal-soft);
+    }
+    .lock-toast {
+      margin-top: 8px; font-size: 11.5px; color: #fcd34d; min-height: 15px; display: none;
+    }
+    .lock-toast.show { display: block; }
+
+    .sec-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--teal); font-weight: 700; }
+    .sec-title { font-size: 18px; font-weight: 800; margin: 3px 0; }
+    .sec-hi { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
+
+    .options-list { display: grid; gap: 9px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .opt-btn:hover, .opt-btn.selected {
+      border-color: var(--teal); background: #173457;
+      box-shadow: 0 0 0 1px rgba(94,234,212,0.35);
+    }
+    .opt-en { font-size: 14.5px; font-weight: 700; display: block; }
+    .opt-hi { font-size: 12.5px; color: var(--muted); display: block; margin-top: 3px; }
+
+    .route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+    .route-btn {
+      padding: 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card-2); color: #e2e8f0; cursor: pointer; text-align: left;
+    }
+    .route-btn.active { border-color: var(--teal); background: var(--teal-soft); color: #fff; }
+    .route-en { font-size: 12.5px; font-weight: 700; display: block; }
+    .route-hi { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
+    .care-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+    .care-chip {
+      padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card-2); color: #cbd5e1; font-size: 12px; cursor: pointer;
+    }
+    .care-chip.active { border-color: #f59e0b; color: #fde68a; background: rgba(245,158,11,0.14); }
+
+    .comfort-box {
+      margin-top: 12px; padding: 11px 12px; border-radius: 11px;
+      background: rgba(94,234,212,0.08); border-left: 3px solid var(--teal); font-size: 12.5px;
+    }
+    .comfort-hi { color: var(--muted); margin-top: 3px; font-size: 12px; }
+
+    .remark-wrap {
+      display: none; margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .remark-wrap.open { display: block; }
+    .remark-wrap textarea {
+      width: 100%; margin-top: 6px; min-height: 78px; resize: vertical;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13.5px; outline: none;
+    }
+    .word-row { display: flex; justify-content: flex-end; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .loc-check-box {
+      margin-top: 12px; padding: 11px 12px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+    }
+    .loc-check-box input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 2px;
+      accent-color: var(--teal); cursor: pointer; flex-shrink: 0;
+    }
+    .loc-title { font-size: 13px; font-weight: 700; color: #f8fafc; }
+    .loc-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .loc-status { font-size: 11.5px; color: var(--teal); margin-top: 4px; font-weight: 600; }
+
+    .btn-send {
+      width: 100%; margin-top: 12px; padding: 14px; border: 0; border-radius: 12px;
+      background: var(--danger); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-send:hover:not(:disabled) { background: var(--danger-hover); }
+    .btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-112 {
+      display: none; width: 100%; margin-top: 8px; padding: 11px; border-radius: 11px;
+      text-align: center; text-decoration: none; font-weight: 800; font-size: 13.5px;
+      background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5);
+    }
+    .btn-abuse {
+      width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px;
+      background: var(--card-2); color: #e2e8f0; border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .privacy-box {
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(20, 184, 166, 0.08); border: 1px solid rgba(94, 234, 212, 0.25);
+      font-size: 12.5px; color: #cbd5e1;
+    }
+    .privacy-hi { color: var(--muted); margin-top: 4px; font-size: 12px; }
+
+    /* Centered Confirmation Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 8, 16, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 400px; background: #0c223b;
+      border: 1px solid rgba(94,234,212,0.45); border-radius: 18px;
+      padding: 24px 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .modal-kicker { font-size: 11px; letter-spacing: 1.2px; color: var(--teal); font-weight: 800; text-transform: uppercase; }
+    .check-circle {
+      width: 56px; height: 56px; margin: 14px auto; border-radius: 50%;
+      background: rgba(34,197,94,0.18); border: 2px solid var(--ok);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; color: #86efac;
+    }
+    .modal-title { font-size: 20px; font-weight: 800; margin: 4px 0 8px; }
+    .modal-hi { font-size: 13.5px; color: #e2e8f0; line-height: 1.5; }
+    .lock-pill {
+      display: inline-block; margin-top: 16px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(94,234,212,0.14); border: 1px solid rgba(94,234,212,0.4);
+      color: var(--teal); font-size: 13px; font-weight: 700;
+    }
+    .modal-close {
+      margin-top: 14px; width: 100%; padding: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2); color: #fff;
+      font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand-head">
+      <div class="brand-badge">🛡️ OmniQR • SafeLane</div>
+      <h1 class="brand-title">OmniQR</h1>
+      <div class="brand-sub">SMART SAFETY &amp; INSTANT PUBLIC ASSISTANCE</div>
+    </div>
+
+    <div class="top-nav">
+      <a href="./index.html">← Hub / हब</a>
+      <a id="activateLink" href="./activate.html">Activate Tag / टैग सक्रिय करें →</a>
+    </div>
+
+    <section class="card">
+      <div class="status-row">
+        <div>
+          <div class="tag-id" id="tagDisplay">Tag ID: OMN-VEH-001</div>
+          <div class="lock-line" id="lockStatus">● Ready for Instant Alert</div>
+        </div>
+        <div class="pill" id="maskDisplay">🔒 Protected</div>
+      </div>
+      <div class="meta" id="metaDisplay">Checking tag status...</div>
+
+      <div class="preview-bar" id="previewBar">
+        <span class="preview-label" id="previewLabel">🔒 Locked Tag:</span>
+      </div>
+      <div class="lock-toast" id="lockToast"></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-kicker" id="catKicker">SAFETY ALERT</div>
+      <div class="sec-title" id="secTitle">Select Alert Situation</div>
+      <div class="sec-hi" id="secHi">अपनी स्थिति चुनें — हर अलर्ट एक मदद और ज़िम्मेदारी है।</div>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="remark-wrap" id="remarkWrap">
+        <div class="sec-kicker" style="color:#fcd34d;">✍️ Custom Remark / अन्य संदेश लिखें</div>
+        <textarea id="noteInput" placeholder="Write short, clear details (max 25 words) / संक्षिप्त जानकारी लिखें..."></textarea>
+        <div class="word-row"><span id="wordCounter">0 / 25 words</span></div>
+      </div>
+
+      <div id="medCareWrap" style="display:none; margin-top:12px;">
+        <div class="sec-kicker">MEDICAL PROFILE / प्राथमिकता</div>
+        <div class="care-row" id="careRow">
+          <button type="button" class="care-chip active" data-care="SENIOR">👴 Senior / Old-Age Walk</button>
+          <button type="button" class="care-chip" data-care="KID">🧒 Child / Minor</button>
+          <button type="button" class="care-chip" data-care="GENERAL">🩺 General Medical</button>
+        </div>
+      </div>
+
+      <div class="comfort-box" id="comfortBox">
+        <div id="comfortEn"></div>
+        <div class="comfort-hi" id="comfortHi"></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="sec-kicker">ALERT ROUTE / भेजने का माध्यम</div>
+        <div class="route-grid" id="routeGrid"></div>
+      </div>
+
+      <label class="loc-check-box" for="shareCurrentLoc">
+        <input type="checkbox" id="shareCurrentLoc" />
+        <div>
+          <div class="loc-title">📍 Share current location</div>
+          <div class="loc-sub">वर्तमान लोकेशन साझा करें • Tick only to attach GPS (default OFF)</div>
+          <div class="loc-status" id="gpsStatus">☐ Off • Alert will send without location</div>
+        </div>
+      </label>
+
+      <button class="btn-send" id="sendBtn" type="button">🚨 Send Instant Alert / तुरंत अलर्ट भेजें</button>
+      <a class="btn-112" id="dial112Btn" href="tel:112">📞 Dial 112 Emergency (Future API: Nearby Ambulance)</a>
+      <button class="btn-abuse" id="abuseBtn" type="button">⚠️ Report False / Prank Scan</button>
+    </section>
+
+    <section class="privacy-box">
+      <strong>🔒 Note: Your Number &amp; Privacy Are Protected</strong>
+      <div class="privacy-hi">आपकी पहचान और नंबर गोपनीय हैं; अलर्ट सुरक्षित रूप से <b>Unknown</b> के रूप में भेजा जाता है।</div>
+    </section>
+  </div>
+
+  <!-- Centered Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+      <div class="modal-kicker">OMNIQR • ALERT CONFIRMATION</div>
+      <div class="check-circle">✓</div>
+      <div class="modal-title">Alert Sent Successfully</div>
+      <div class="modal-hi" id="modalHiText">
+        Tag OMN-VEH-001 का अलर्ट दर्ज हो गया है। आपकी पहचान गुप्त रखी गई है — मदद करने के लिए धन्यवाद।
+      </div>
+      <div class="lock-pill" id="modalLockPill">🔒 Session Locked for 10 min</div>
+      <button class="modal-close" id="closeModalBtn" type="button">Close / बंद करें</button>
+    </div>
+  </div>
+
+  <script>
+    const WA_BACKUP_URL = "https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
+    const API_URL = (window.OMNI_CONFIG && (window.OMNI_CONFIG.WA_BACKUP_URL || window.OMNI_CONFIG.API_URL)) || WA_BACKUP_URL;
+    const LOCK_MS = 600 * 1000;
+
+    const CATEGORIES = {
+      VEH: {
+        kicker: "🚗 VEHICLE ALERT",
+        title: "Select Vehicle Alert",
+        hi: "वाहन या मालिक को तुरंत अलर्ट भेजने के लिए सही विकल्प चुनें।",
+        familyDial112: true,
+        options: [
+          { id: "WRONG_PARKING", en: "🚨 Wrong parking / blocking", hi: "गाड़ी गलत जगह पार्क है या रास्ता/गेट रोक रही है", msgEn: "Ask politely to move or share gate context.", msgHi: "विनम्रता से गाड़ी हटाने या गेट की स्थिति बताएं।" },
+          { id: "HELPFUL_ALERT", en: "💡 Helpful alert (lights / window / tyre)", hi: "लाइट, शीशा, डिक्की खुली या टायर में कमी", msgEn: "Quick heads-up prevents battery drain or damage.", msgHi: "समय पर सूचना से बैटरी या नुकसान बच सकता है।" },
+          { id: "ACCIDENT_EMERGENCY", en: "🛑 Accident / hit or emergency", hi: "दुर्घटना या आपातकालीन स्थिति", msgEn: "Prioritize safety & Dial 112 if anyone is injured.", msgHi: "सुरक्षा पहले रखें; चोट होने पर 112 पर कॉल करें।" },
+          { id: "REMARK_OTHER", isRemark: true, en: "✍️ Remark / other", hi: "कोई अन्य ज़रूरी बात (टैप करके लिखें)", msgEn: "Write a short, clear message below.", msgHi: "नीचे संक्षिप्त व स्पष्ट संदेश लिखें।" }
+        ]
+      },
+      KID: {
+        kicker: "🧒 KIDS SAFETY",
+        title: "Child Safety Alert",
+        hi: "बच्चे की सुरक्षा के लिए तुरंत अभिभावक को सूचित करें।",
+        familyDial112: true,
+        options: [
+          { id: "KID_UNWELL", en: "🩺 Child unwell / needs medical help", hi: "बच्चे की तबीयत खराब है या मदद चाहिए", msgEn: "Stay with the child in a safe, visible spot.", msgHi: "बच्चे के साथ सुरक्षित व दिखने वाली जगह पर रहें।" },
+          { id: "KID_FOUND_SAFE", en: "✅ Child found safely", hi: "बच्चा सुरक्षित मिल गया है", msgEn: "Verify guardian identity before handover.", msgHi: "सौंपने से पहले अभिभावक की पुष्टि करें।" },
+          { id: "KID_LOST_GUARDIAN", en: "🧭 Lost child / needs guardian", hi: "बच्चा रास्ता भटक गया है", msgEn: "Alert guardians immediately if safe to do so.", msgHi: "अभिभावकों को तुरंत सूचित करें।" },
+          { id: "SCHOOL_DESK", en: "🏫 At school / security desk", hi: "स्कूल या सुरक्षा डेस्क पर मौजूद", msgEn: "Tap Remark if you want to add desk details.", msgHi: "डेस्क विवरण लिखने के लिए Remark चुनें।" },
+          { id: "KID_REMARK", isRemark: true, en: "✍️ Remark / other", hi: "अन्य ज़रूरी जानकारी (टैप करके लिखें)", msgEn: "Write gate/desk or care context below.", msgHi: "नीचे गेट/डेस्क या स्थिति लिखें।" }
+        ]
+      },
+      MED: {
+        kicker: "🏥 MEDICAL ID & SENIOR WALK",
+        title: "Medical / Elder Walk Alert",
+        hi: "मॉर्निंग/इवनिंग वॉक या मेडिकल आपातकाल में तुरंत सूचना भेजें।",
+        familyDial112: true,
+        options: [
+          { id: "ELDER_WALK_FALL", en: "👴 Senior / old-age walk fall or unwell", hi: "बुज़ुर्ग वॉक के दौरान गिर गए या तबीयत बिगड़ी", msgEn: "Do not force movement; keep shade & calm support.", msgHi: "ज़बरदस्ती न हिलाएं; छांव व सहारा दें।" },
+          { id: "HOSPITAL_SHIFT", en: "🚑 Shifting to hospital / urgent care", hi: "अस्पताल ले जाया जा रहा है", msgEn: "Tap Remark to share hospital name if known.", msgHi: "अस्पताल का नाम लिखने के लिए Remark चुनें।" },
+          { id: "ALLERGY_MED_CHECK", en: "💊 Allergy / medication check", hi: "एलर्जी या दवाई की जांच आवश्यक", msgEn: "Check visible medical card/band if safe.", msgHi: "संभव हो तो मेडिकल जानकारी साझा करें।" },
+          { id: "CALL_FAMILY_NOW", en: "📲 Call family / caregiver immediately", hi: "परिवार या केयरगिवर को तुरंत कॉल करें", msgEn: "Family & emergency contacts will be notified.", msgHi: "परिवार और आपातकालीन संपर्क को सूचना जाएगी।" },
+          { id: "MED_REMARK", isRemark: true, en: "✍️ Remark / other", hi: "अन्य मेडिकल जानकारी (टैप करके लिखें)", msgEn: "Write hospital/symptom context below.", msgHi: "नीचे अस्पताल या स्थिति की जानकारी लिखें।" }
+        ]
+      },
+      GAT: {
+        kicker: "🚪 DIGITAL DOOR CHECK-IN",
+        title: "Visitor / Gate Check-In",
+        hi: "दरवाज़े पर अपना नाम व काम बताएं।",
+        familyDial112: false,
+        options: [
+          { id: "GUEST_DOOR", en: "👋 Guest / visitor at door", hi: "मेहमान / परिचित दरवाज़े पर आए हैं", msgEn: "Resident will receive your door check-in.", msgHi: "घर के मालिक को आपका संदेश मिल जाएगा।" },
+          { id: "DELIVERY_PARCEL", en: "📦 Delivery / parcel check-in", hi: "पार्सल या खाना डिलीवरी", msgEn: "Tap Remark to add courier/order details.", msgHi: "ऑर्डर विवरण लिखने के लिए Remark चुनें।" },
+          { id: "SERVICE_STAFF", en: "🛠️ Technician / service staff at gate", hi: "सर्विस / स्टाफ गेट पर हैं", msgEn: "Wait at designated gate/lobby.", msgHi: "निर्धारित गेट या लॉबी में प्रतीक्षा करें।" },
+          { id: "URGENT_DOOR", en: "⚡ Urgent gate / society check", hi: "ज़रूरी काम • तुरंत देखें", msgEn: "Escalate only for genuine door urgency.", msgHi: "केवल ज़रूरी स्थिति में ही उपयोग करें।" },
+          { id: "GAT_REMARK", isRemark: true, en: "✍️ Remark / other", hi: "अपना नाम / काम लिखें (टैप करके लिखें)", msgEn: "Write visitor name & purpose below.", msgHi: "नीचे अपना नाम और आने का कारण लिखें।" }
+        ]
+      },
+      KEY: {
+        kicker: "🔑 KEY RECOVERY",
+        title: "Found Keys Alert",
+        hi: "मिली हुई चाबियों की सुरक्षित वापसी के लिए अलर्ट भेजें।",
+        familyDial112: false,
+        options: [
+          { id: "KEY_FOUND", en: "🗝️ Keys found / recovery", hi: "चाबियाँ मिली हैं", msgEn: "Owner will get privacy-safe recovery notice.", msgHi: "मालिक को सुरक्षित वापसी की सूचना मिलेगी।" },
+          { id: "KEY_SECURITY_DESK", en: "🏢 Left at security / reception desk", hi: "सिक्योरिटी या रिसेप्शन डेस्क पर जमा", msgEn: "Tap Remark to share desk location.", msgHi: "डेस्क स्थान लिखने के लिए Remark चुनें।" },
+          { id: "KEY_REMARK", isRemark: true, en: "✍️ Remark / other", hi: "अन्य जानकारी (टैप करके लिखें)", msgEn: "Avoid sharing personal phone in public note.", msgHi: "सार्वजनिक नोट में निजी नंबर न लिखें।" }
+        ]
+      },
+      BAG: {
+        kicker: "🎒 BAG & ASSET RECOVERY",
+        title: "Found Bag / Item Alert",
+        hi: "मिले हुए बैग या सामान की जानकारी भेजें।",
+        familyDial112: false,
+        options: [
+          { id: "BAG_FOUND", en: "💼 Bag / item found", hi: "बैग या सामान मिला है", msgEn: "Do not open sealed items unnecessarily.", msgHi: "सीलबंद सामान अनावश्यक न खोलें।" },
+          { id: "BAG_SECURITY_DESK", en: "🛡️ Handed to security / lost-and-found", hi: "सुरक्षा / लॉस्ट-एंड-फाउंड में जमा", msgEn: "Tap Remark to add desk/guard reference.", msgHi: "डेस्क विवरण लिखने के लिए Remark चुनें।" },
+          { id: "BAG_REMARK", isRemark: true, en: "✍️ Remark / other", hi: "अन्य जानकारी (टैप करके लिखें)", msgEn: "Short context helps quick verification.", msgHi: "संक्षिप्त जानकारी से पुष्टि आसान होती है।" }
+        ]
+      },
+      PET: {
+        kicker: "🐾 PET SAFETY",
+        title: "Pet Sighting / Care Alert",
+        hi: "पालतू जानवर की सुरक्षा या लोकेशन साझा करें।",
+        familyDial112: false,
+        options: [
+          { id: "PET_FOUND_SAFE", en: "🐶 Pet found / safe nearby", hi: "पेट सुरक्षित पास में मिला है", msgEn: "Keep pet calm and away from traffic.", msgHi: "पेट को शांत और ट्रैफ़िक से दूर रखें।" },
+          { id: "PET_INJURED", en: "🏥 Pet injured / needs vet help", hi: "पेट घायल है • वेट मदद चाहिए", msgEn: "Owner will be alerted immediately.", msgHi: "मालिक को तुरंत अलर्ट भेजा जाएगा।" },
+          { id: "PET_LOST", en: "📍 Pet wandering / needs owner", hi: "पेट भटक रहा है", msgEn: "Tap Remark to share nearest landmark.", msgHi: "लैंडमार्क लिखने के लिए Remark चुनें।" },
+          { id: "PET_REMARK", isRemark: true, en: "✍️ Remark / other", hi: "अन्य जानकारी (टैप करके लिखें)", msgEn: "Share brief care update below.", msgHi: "नीचे संक्षिप्त जानकारी लिखें।" }
+        ]
+      }
+    };
+
+    const GENERIC_CATEGORY = {
+      kicker: "🔔 SAFETY ALERT",
+      title: "General Safety Alert",
+      hi: "सामान्य सुरक्षा सूचना भेजें।",
+      familyDial112: false,
+      options: [
+        { id: "GENERAL_ALERT", en: "🔔 General safety alert", hi: "सामान्य सुरक्षा अलर्ट", msgEn: "Alert sent privately to tag owner.", msgHi: "अलर्ट गोपनीय रूप से मालिक को भेजा जाएगा।" },
+        { id: "URGENT_HELP", en: "🚨 Urgent assistance needed", hi: "तुरंत सहायता आवश्यक", msgEn: "Tap Remark to describe urgency.", msgHi: "स्थिति लिखने के लिए Remark चुनें।" },
+        { id: "REMARK_OTHER", isRemark: true, en: "✍️ Remark / other", hi: "अन्य जानकारी (टैप करके लिखें)", msgEn: "Short, clear context.", msgHi: "संक्षिप्त विवरण लिखें।" }
+      ]
+    };
+
+    function normalizeTag(raw) {
+      const clean = String(raw || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
+      const m = clean.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
+      if (!m) return "OMN-VEH-001";
+      return `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}`;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const isDevPreview = params.get("preview") === "1";
+    const scannedTag = normalizeTag(params.get("tag") || params.get("t") || params.get("id"));
+    const scannedCat = scannedTag.split("-")[1] || "VEH";
+
+    let tag = scannedTag;
+    let cat = scannedCat;
+    let viewCat = CATEGORIES[scannedCat] ? scannedCat : "VEH";
+
+    if (cat === "CRD") location.replace(`./card.html?tag=${encodeURIComponent(tag)}`);
+    if (cat === "REV") location.replace(`./review.html?tag=${encodeURIComponent(tag)}`);
+
+    let selectedReasonId = "";
+    let selectedIsRemark = false;
+    let selectedRoute = "OWNER";
+    let careProfile = "GENERAL";
+    let gpsMeta = { gpsUrl: "", locSource: "unchecked_no_gps" };
+    let lockTimer = null;
+    let toastTimer = null;
+
+    function showLockToast(msg) {
+      const el = document.getElementById("lockToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    const previewBar = document.getElementById("previewBar");
+    document.getElementById("previewLabel").textContent = isDevPreview ? "Preview Mode:" : "🔒 Locked Tag:";
+
+    Object.keys(CATEGORIES).forEach((k) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.cat = k;
+      btn.className = "cat-chip" + (k === viewCat ? " active" : "");
+      btn.textContent = k;
+      btn.onclick = () => {
+        if (isDevPreview) {
+          tag = `OMN-${k}-001`;
+          cat = k;
+          viewCat = k;
+          renderCategory();
+          loadMeta();
+        } else {
+          viewCat = k;
+          renderCategory();
+        }
+      };
+      previewBar.appendChild(btn);
+    });
+
+    function getRoutesForCat(c) {
+      if (c === "GAT") {
+        return [
+          { id: "RESIDENT", en: "🏠 Home / Flat Owner", hi: "घर के मालिक को" },
+          { id: "DOOR_DESK", en: "🛡️ Door / Guard Relay", hi: "गेट / सुरक्षा डेस्क" }
+        ];
+      }
+      if (CATEGORIES[c] && CATEGORIES[c].familyDial112) {
+        return [
+          { id: "OWNER", en: "👤 Owner Only", hi: "सिर्फ मालिक को" },
+          { id: "FAMILY_EMERGENCY", en: "👨‍👩‍👧 Family / Emergency", hi: "परिवार को अलर्ट" },
+          { id: "DIAL_112_FAMILY", en: "🚨 Dial 112 + Family", hi: "112 + परिवार (Roadmap)" }
+        ];
+      }
+      return [{ id: "OWNER", en: "👤 Owner Only", hi: "सिर्फ मालिक को" }];
+    }
+
+    const noteEl = document.getElementById("noteInput");
+    function syncRemarkVisibility() {
+      const wrap = document.getElementById("remarkWrap");
+      wrap.classList.toggle("open", selectedIsRemark);
+      if (!selectedIsRemark) {
+        noteEl.value = "";
+        document.getElementById("wordCounter").textContent = "0 / 25 words";
+      } else {
+        noteEl.focus();
+      }
+    }
+
+    function renderCategory() {
+      const cfg = CATEGORIES[viewCat] || GENERIC_CATEGORY;
+      document.querySelectorAll(".cat-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.cat === viewCat);
+      });
+      document.getElementById("tagDisplay").textContent = `Tag ID: ${tag}`;
+      document.getElementById("activateLink").href = `./activate.html?tag=${encodeURIComponent(tag)}`;
+      document.getElementById("catKicker").textContent = cfg.kicker;
+      document.getElementById("secTitle").textContent = cfg.title;
+      document.getElementById("secHi").textContent = cfg.hi;
+      document.getElementById("medCareWrap").style.display = viewCat === "MED" ? "block" : "none";
+
+      const listEl = document.getElementById("optionsList");
+      listEl.innerHTML = "";
+      selectedReasonId = cfg.options[0].id;
+      selectedIsRemark = Boolean(cfg.options[0].isRemark);
+
+      cfg.options.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn" + (idx === 0 ? " selected" : "");
+        b.innerHTML = `<span class="opt-en">${opt.en}</span><span class="opt-hi">${opt.hi}</span>`;
+        b.onclick = () => {
+          selectedReasonId = opt.id;
+          selectedIsRemark = Boolean(opt.isRemark);
+          listEl.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+          syncRemarkVisibility();
+          updateComfort();
+        };
+        listEl.appendChild(b);
+      });
+
+      const routes = getRoutesForCat(viewCat);
+      selectedRoute = routes[0].id;
+      const routeGrid = document.getElementById("routeGrid");
+      routeGrid.innerHTML = "";
+      routes.forEach((r, idx) => {
+        const rb = document.createElement("button");
+        rb.type = "button";
+        rb.className = "route-btn" + (idx === 0 ? " active" : "");
+        rb.innerHTML = `<span class="route-en">${r.en}</span><span class="route-hi">${r.hi}</span>`;
+        rb.onclick = () => {
+          selectedRoute = r.id;
+          routeGrid.querySelectorAll(".route-btn").forEach(x => x.classList.remove("active"));
+          rb.classList.add("active");
+          document.getElementById("dial112Btn").style.display = r.id === "DIAL_112_FAMILY" ? "block" : "none";
+        };
+        routeGrid.appendChild(rb);
+      });
+      document.getElementById("dial112Btn").style.display = "none";
+
+      syncRemarkVisibility();
+      updateComfort();
+      syncLockUi();
+    }
+
+    function updateComfort() {
+      const cfg = CATEGORIES[viewCat] || GENERIC_CATEGORY;
+      const opt = cfg.options.find(o => o.id === selectedReasonId) || cfg.options[0];
+      const carePrefix = viewCat === "MED" ? `[Profile: ${careProfile}] ` : "";
+      document.getElementById("comfortEn").textContent = `💡 ${carePrefix}${opt.msgEn}`;
+      document.getElementById("comfortHi").textContent = opt.msgHi;
+    }
+
+    document.querySelectorAll(".care-chip").forEach((chip) => {
+      chip.onclick = () => {
+        careProfile = chip.dataset.care;
+        document.querySelectorAll(".care-chip").forEach(c => c.classList.toggle("active", c === chip));
+        updateComfort();
+      };
+    });
+
+    noteEl.addEventListener("input", () => {
+      const words = noteEl.value.trim().split(/\s+/).filter(Boolean);
+      document.getElementById("wordCounter").textContent = `${words.length} / 25 words`;
+    });
+
+    const shareLocCheckbox = document.getElementById("shareCurrentLoc");
+    function detectLocation() {
+      const el = document.getElementById("gpsStatus");
+      if (!shareLocCheckbox.checked) {
+        gpsMeta = { gpsUrl: "", locSource: "unchecked_no_gps" };
+        el.textContent = "☐ Off • Alert will send without location";
+        return;
+      }
+      if (!navigator.geolocation) {
+        gpsMeta = { gpsUrl: "", locSource: "no_gps_device" };
+        el.textContent = "📍 GPS unavailable • Sending without location";
+        return;
+      }
+      el.textContent = "📍 Detecting current location...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!shareLocCheckbox.checked) return;
+          const { latitude: lat, longitude: lng } = pos.coords;
+          gpsMeta = {
+            gpsUrl: `https://maps.google.com/?q=${lat.toFixed(5)},${lng.toFixed(5)}`,
+            locSource: "gps_exact"
+          };
+          el.textContent = "✅ Exact GPS attached";
+        },
+        () => {
+          gpsMeta = { gpsUrl: "", locSource: "fallback_no_gps" };
+          el.textContent = "📍 Location denied • Sending without location";
+        },
+        { timeout: 6000, maximumAge: 60000 }
+      );
+    }
+    shareLocCheckbox.addEventListener("change", detectLocation);
+
+    function lockKey() { return `omniqr_lock_${tag}`; }
+    function syncLockUi() {
+      clearInterval(lockTimer);
+      const sendBtn = document.getElementById("sendBtn");
+      const lockLine = document.getElementById("lockStatus");
+      const until = Number(localStorage.getItem(lockKey()) || 0);
+
+      const tick = () => {
+        const rem = until - Date.now();
+        if (rem > 0) {
+          const m = Math.floor(rem / 60000);
+          const s = Math.floor((rem % 60000) / 1000);
+          sendBtn.disabled = true;
+          lockLine.textContent = `🔒 Session Locked for ${m}m ${String(s).padStart(2, "0")}s`;
+        } else {
+          sendBtn.disabled = false;
+          lockLine.textContent = "● Ready for Instant Alert";
+          clearInterval(lockTimer);
+        }
+      };
+      tick();
+      if (until > Date.now()) lockTimer = setInterval(tick, 1000);
+    }
+
+    async function loadMeta() {
+      try {
+        const res = await fetch(`${API_URL}?tag=${encodeURIComponent(tag)}`);
+        const data = await res.json();
+        if (data && data.found) {
+          document.getElementById("maskDisplay").textContent = data.ownerMasked || "🔒 Protected";
+          document.getElementById("metaDisplay").textContent = `Route: ${data.defaultRoute || "OWNER"} • Status: ${data.status || "ACTIVE"}`;
+        } else {
+          document.getElementById("metaDisplay").textContent = "Tag not activated yet / टैग अभी सक्रिय नहीं है।";
+        }
+      } catch (_) {
+        document.getElementById("metaDisplay").textContent = "Privacy Protected • Ready";
+      }
+    }
+
+    async function postApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("sendBtn");
+      const finalTag = isDevPreview ? tag : scannedTag;
+      const finalCat = isDevPreview ? cat : scannedCat;
+      const finalNote = selectedIsRemark ? noteEl.value.trim().split(/\s+/).filter(Boolean).slice(0, 25).join(" ") : "";
+      const sendLocation = shareLocCheckbox.checked;
+
+      if (selectedIsRemark && !finalNote) {
+        showLockToast("✍️ Please write a short remark before sending / कृपया पहले संक्षिप्त संदेश लिखें।");
+        noteEl.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const data = await postApi({
+          action: "alert",
+          requestId: `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          tag: finalTag,
+          category: finalCat,
+          reasonId: selectedReasonId,
+          targetRoute: selectedRoute,
+          careProfile: finalCat === "MED" ? careProfile : "",
+          note: finalNote,
+          gpsUrl: sendLocation ? gpsMeta.gpsUrl : "",
+          locSource: sendLocation ? gpsMeta.locSource : "unchecked_no_gps",
+          clientInfo: "alert_ui_wa_backup"
+        });
+        if (data.ok || data.error === "RATE_LIMITED_10M") {
+          localStorage.setItem(lockKey(), String(Date.now() + LOCK_MS));
+          syncLockUi();
+          document.getElementById("modalHiText").textContent =
+            `Tag ${finalTag} का अलर्ट दर्ज हो गया है। आपकी पहचान गुप्त रखी गई है — मदद करने के लिए धन्यवाद।`;
+          document.getElementById("confirmModal").classList.add("open");
+        } else {
+          alert(`Alert status: ${data.error || data.status || "FAILED"}`);
+          btn.disabled = false;
+        }
+      } catch (e) {
+        alert(`Network error: ${e.message || e}`);
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("abuseBtn").addEventListener("click", async () => {
+      const finalTag = isDevPreview ? tag : scannedTag;
+      const finalCat = isDevPreview ? cat : scannedCat;
+      await postApi({
+        action: "report_abuse",
+        requestId: `req_${Date.now()}`,
+        tag: finalTag,
+        category: finalCat,
+        details: "Reported false/prank scan",
+        clientInfo: "alert_ui_wa_backup"
+      });
+      alert("Reported to Rejection_Logs / फ़र्ज़ी स्कैन दर्ज कर दिया गया है।");
+    });
+
+    document.getElementById("closeModalBtn").onclick = () => {
+      document.getElementById("confirmModal").classList.remove("open");
+    };
+
+    renderCategory();
+    loadMeta();
+  </script>
+</body>
+</html>
