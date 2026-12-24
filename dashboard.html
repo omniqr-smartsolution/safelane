@@ -15,7 +15,7 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;alig
 .mark{font-weight:800;font-size:17px;margin-right:auto}a{color:var(--teal);text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}
 main{max-width:1200px;margin:auto;padding:20px}h2{font-size:17px;margin:0 0 10px}
 section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-button,input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;max-width:100%}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;max-width:100%}
 button{cursor:pointer;font-weight:600}button.p{background:var(--teal);border-color:var(--teal);color:var(--on)}button.d{color:var(--bad)}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -57,6 +57,7 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border)
 <input id="q" type="search" placeholder="Search tag, owner or label" aria-label="Search">
 <select id="fc" aria-label="Category"></select><select id="fs" aria-label="Status"></select><select id="fp" aria-label="Plan"></select>
 <button id="csvO">Export owners CSV</button><button id="csvS">Export subscriptions CSV</button>
+<button id="mailBtn" class="p">Send Comm Mail</button>
 </div>
 <div class="scroll"><table><thead><tr><th>Tag</th><th>Owner and item</th><th>Owner phone</th><th>Family phone</th><th>Route</th><th>Status</th><th>Plan</th><th>Last alert</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
@@ -70,6 +71,17 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border)
 </main>
 
 <dialog id="drawer"></dialog>
+<dialog id="mailDlg">
+<div class="row"><h2 style="margin:0 auto 0 0">Send Communication Mail</h2><button id="mailClose">Close</button></div>
+<div id="mailMsg" role="alert" style="color:var(--bad);margin-bottom:8px"></div>
+<div class="grid">
+<label>Tag ID (optional)<input id="mTag" placeholder="OMN-VEH-001"></label>
+<label>Recipient Email (blank = owner/admin)<input id="mTo" type="email" placeholder="owner@example.com"></label>
+</div>
+<label style="margin-top:10px">Subject<input id="mSub" placeholder="Important Update • OmniQR SafeLane"></label>
+<label style="margin-top:10px">Message<textarea id="mBody" rows="4" placeholder="Write message…"></textarea></label>
+<div class="row" style="justify-content:flex-end;margin-top:12px"><button id="mailSend" class="p">Send Mail</button></div>
+</dialog>
 <dialog id="ask"><p id="askText"></p><div class="row"><button id="yes" class="p">Confirm</button><button id="no">Cancel</button></div></dialog>
 
 <script src="./config.js" onerror="this.remove()"></script>
@@ -79,7 +91,7 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border)
 const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
 window.OMNI_CONFIG=Object.freeze({ENV:"safelane-backup-wa",API_URL:URL_,submitEndpoint:URL_,WA_BACKUP_URL:URL_});
 const KEY="omniqr_backup_admin_token",DAY=864e5,TTL=30*60e3;
-const CATS=["VEH","KID","MED","GAT","KEY","BAG","PET","CRD","REV"],STATS=["ACTIVE","PAUSED","LOCKED","UNCLAIMED"],PLANS=["FOUNDING_FREE_1Y","ANNUAL_199","TRIAL","EXPIRED","COMPED"],ROUTES=["BOTH","OWNER","FAMILY"],PAY=["PAID","PENDING","FAILED","WAIVED"];
+const CATS=["VEH","KID","MED","GAT","KEY","BAG","PET","CRD","REV"],STATS=["ACTIVE","PAUSED","LOCKED","UNCLAIMED","AVAILABLE"],PLANS=["FOUNDING_FREE_1Y","ANNUAL_199","TRIAL","EXPIRED","COMPED"],ROUTES=["BOTH","OWNER","FAMILY"],PAY=["PAID","PENDING","FAILED","WAIVED"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const digits=v=>String(v||"").replace(/\D/g,"").slice(-10);
@@ -114,7 +126,7 @@ async function api(action,data={}){
 }
 function clean(o){
   return{tag:String(o.tag||o.tagId||""),name:o.name||o.ownerName||"",label:o.label||"",cat:o.category||"",status:o.status||"UNCLAIMED",route:o.route||"BOTH",
-  phone:mask(o.ownerPhone),family:mask(o.familyPhone),lastAlert:o.lastAlert||"",plan:o.plan||"TRIAL",cycle:o.billingCycle||"YEARLY",start:String(o.startDate||"").slice(0,10),expiry:String(o.expiryDate||"").slice(0,10),auto:o.autoRenew===true||o.autoRenew==="TRUE",pay:o.paymentStatus||"PENDING",invoice:o.invoiceRef||""};
+  phone:mask(o.ownerPhone),family:mask(o.familyPhone),lastAlert:o.lastAlert||o.updatedAt||"",plan:o.plan||"TRIAL",cycle:o.billingCycle||"YEARLY",start:String(o.startDate||"").slice(0,10),expiry:String(o.expiryDate||"").slice(0,10),auto:o.autoRenew===true||o.autoRenew==="TRUE",pay:o.paymentStatus||"PENDING",invoice:o.invoiceRef||""};
 }
 function sample(){
   const now=Date.now();
@@ -140,7 +152,7 @@ const filtered=()=>{
 function render(){
   const count=f=>owners.filter(f).length,today=iso(Date.now()),soon=iso(Date.now()+30*DAY);
   const paid=count(o=>o.plan==="ANNUAL_199"&&o.pay==="PAID"&&(!o.expiry||o.expiry>=today));
-  const k=[["Total owners",overview.totalOwners??new Set(owners.filter(o=>o.status!=="UNCLAIMED").map(o=>o.name||o.tag)).size],
+  const k=[["Total owners",overview.totalOwners??new Set(owners.filter(o=>o.status!=="UNCLAIMED"&&o.status!=="AVAILABLE").map(o=>o.name||o.tag)).size],
   ["Active / paused or locked",count(o=>o.status==="ACTIVE")+" / "+count(o=>o.status==="PAUSED"||o.status==="LOCKED")],
   ["Founding free users",count(o=>o.plan==="FOUNDING_FREE_1Y")],["Paid subscribers",paid],
   ["Renewals due in 30 days",count(o=>o.plan==="ANNUAL_199"&&o.expiry>=today&&o.expiry<=soon)],
@@ -167,7 +179,7 @@ function open_(o){
   <label>New owner mobile (now ${o.phone})<input id="eOwn" inputmode="tel" autocomplete="off"></label>
   <label>New family mobile (now ${o.family})<input id="eFam" inputmode="tel" autocomplete="off"></label></div>
   <small>To change a number, enter both so they can be compared.</small>
-  <div class="row"><button class="p" id="sOwner">Save tag</button><button id="ping">Send test ping</button><button id="logs">View logs</button></div><div id="logBox"></div>
+  <div class="row"><button class="p" id="sOwner">Save tag</button><button id="ping">Send test ping</button><button id="oMail">Comm Mail</button><button id="logs">View logs</button></div><div id="logBox"></div>
   <h2>Subscription</h2>
   <div class="grid"><label>Plan<select id="ePlan">${opts(PLANS,o.plan)}</select></label>
   <label>Billing cycle<select id="eCycle">${opts(["YEARLY","ONE_TIME","NONE"],o.cycle)}</select></label>
@@ -189,6 +201,7 @@ function open_(o){
   };
   const base=()=>{const t=iso(Date.now()),e=v("eExp");return new Date(e>t?e:t)};
   $("x").onclick=()=>d.close();
+  $("oMail").onclick=()=>{d.close();openMail(o.tag)};
   $("sOwner").onclick=async()=>{
     const a=v("eOwn"),b=v("eFam"),status=v("eStatus"),data={label:v("eLabel"),route:v("eRoute"),status};
     if(a||b){
@@ -198,7 +211,7 @@ function open_(o){
     }
     if(status!==o.status&&status==="LOCKED"&&!await confirmBox(`Lock ${o.tag}? Alerts for this tag may stop.`))return;
     if(status==="RESET_CLAIM"&&!await confirmBox(`Revoke the claim on ${o.tag}? The owner will need to activate again.`))return;
-    const local={label:data.label,route:data.route,status:status==="RESET_CLAIM"?"UNCLAIMED":status};
+    const local={label:data.label,route:data.route,status:status==="RESET_CLAIM"?"AVAILABLE":status};
     if(a){local.phone=mask(data.ownerPhone);local.family=mask(data.familyPhone)}
     save(o,"admin_update_owner",data,local);
   };
@@ -217,7 +230,7 @@ function open_(o){
   $("ping").onclick=async()=>{
     if(demo)return err("Test pings are off in preview.");
     if(!await confirmBox(`Send a test alert for ${o.tag}? Contacts may receive a message.`))return;
-    try{await api("admin_update_owner",{tag:o.tag,op:"test_ping"});err("Test ping requested.")}catch(e){err(e.message)}
+    try{const r=await api("admin_update_owner",{tag:o.tag,op:"test_ping"});err("Test ping sent ("+(r.mailStatus||"OK")+").")}catch(e){err(e.message)}
   };
   $("logs").onclick=async()=>{
     const box=$("logBox");box.textContent="Loading…";
@@ -227,6 +240,23 @@ function open_(o){
     }catch(e){box.textContent=e.message}
   };
 }
+function openMail(tag=""){
+  $("mTag").value=tag;$("mTo").value="";$("mSub").value="";$("mBody").value="";$("mailMsg").textContent="";
+  $("mailDlg").showModal();
+}
+$("mailBtn").onclick=()=>openMail("");
+$("mailClose").onclick=()=>$("mailDlg").close();
+$("mailSend").onclick=async()=>{
+  const sub=$("mSub").value.trim(),body=$("mBody").value.trim();
+  if(!sub||!body){$("mailMsg").textContent="Subject and message are required.";return}
+  if(demo){$("mailMsg").textContent="Offline preview: mail not sent.";return}
+  $("mailSend").disabled=true;
+  try{
+    const r=await api("admin_send_mail",{tag:$("mTag").value.trim(),to:$("mTo").value.trim(),subject:sub,message:body});
+    $("mailDlg").close();note(`Communication mail sent (${r.mailStatus||"SENT"}).`);
+  }catch(e){$("mailMsg").textContent=e.message}
+  finally{$("mailSend").disabled=false}
+};
 function csv(name,cols){
   const cell=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
   const text=[cols,...filtered().map(o=>cols.map(c=>o[c]))].map(r=>r.map(cell).join(",")).join("\r\n");
