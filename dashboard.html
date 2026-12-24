@@ -7,15 +7,15 @@
 <meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
 <title>OmniQR • SafeLane Admin</title>
 <style>
-:root{--bg:#f6f3ec;--surface:#fffdf9;--surface-2:#efeae0;--border:#ddd6c9;--ink:#0f1e2e;--muted:#516273;--teal:#0f766e;--on:#fff;--bad:#b42318;color-scheme:light}
-[data-theme=night]{--bg:#070f1a;--surface:#0e1b2d;--surface-2:#13233a;--border:#20324b;--ink:#f8fafc;--muted:#9fb0c5;--teal:#14b8a6;--on:#04110f;--bad:#ff8a80;color-scheme:dark}
+:root{--bg:#f6f3ec;--surface:#fffdf9;--surface-2:#efeae0;--border:#ddd6c9;--ink:#0f1e2e;--muted:#516273;--teal:#0f766e;--on:#fff;--bad:#b42318;--ok:#15803d;color-scheme:light}
+[data-theme=night]{--bg:#070f1a;--surface:#0e1b2d;--surface-2:#13233a;--border:#20324b;--ink:#f8fafc;--muted:#9fb0c5;--teal:#14b8a6;--on:#04110f;--bad:#ff8a80;--ok:#22c55e;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
 .mark{font-weight:800;font-size:17px;margin-right:auto}a{color:var(--teal);text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}
 main{max-width:1200px;margin:auto;padding:20px}h2{font-size:17px;margin:0 0 10px}
 section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-button,input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;max-width:100%}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;max-width:100%}
 button{cursor:pointer;font-weight:600}button.p{background:var(--teal);border-color:var(--teal);color:var(--on)}button.d{color:var(--bad)}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -24,9 +24,10 @@ button{cursor:pointer;font-weight:600}button.p{background:var(--teal);border-col
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}th{color:var(--muted);font-weight:600}
 .tag{padding:2px 8px;border-radius:99px;background:var(--surface-2);font-size:12px;font-weight:600}
 .note{background:var(--surface-2);border-left:4px solid var(--teal);padding:10px 12px;border-radius:6px;margin-bottom:12px}.note.e{border-color:var(--bad)}
-dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:18px;width:min(560px,94vw)}dialog::backdrop{background:#0008}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:18px;width:min(620px,95vw)}dialog::backdrop{background:#0008}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}label{display:grid;gap:3px;color:var(--muted)}
 #gate{max-width:380px;margin:8vh auto}#gate input,#gate button{width:100%;margin-top:8px}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
 </style>
 </head>
 <body>
@@ -52,24 +53,29 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border)
 <div class="kpis" id="kpis"></div>
 
 <section>
-<h2>Owners and tags</h2>
+<div class="row" style="justify-content:space-between">
+<h2 style="margin:0">Owners and tags</h2>
+<button id="openDemoAlert" class="p">🚨 Send Demo / Test Alert</button>
+</div>
 <div class="row">
 <input id="q" type="search" placeholder="Search tag, owner or label" aria-label="Search">
 <select id="fc" aria-label="Category"></select><select id="fs" aria-label="Status"></select><select id="fp" aria-label="Plan"></select>
+<button id="clearFilters">Reset filters</button>
 <button id="csvO">Export owners CSV</button><button id="csvS">Export subscriptions CSV</button>
 </div>
 <div class="scroll"><table><thead><tr><th>Tag</th><th>Owner and item</th><th>Owner phone</th><th>Family phone</th><th>Route</th><th>Status</th><th>Plan</th><th>Last alert</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 
 <section>
-<h2>Backup health</h2>
-<div class="row"><code id="url"></code><button id="copy">Copy URL</button><button id="sync" class="p">Sync now</button></div>
+<h2>Backup health &amp; real-time sync</h2>
+<div class="row"><code id="url"></code><button id="copy">Copy URL</button><button id="sync" class="p">Sync now</button><label class="row" style="margin:0"><input id="autoSync" type="checkbox" checked> Live sync (30s)</label></div>
 <div class="m">Target sheet: Backup_WA_Test_2026-12-23<br><span id="health">Not synced yet</span></div>
 </section>
 </div>
 </main>
 
 <dialog id="drawer"></dialog>
+<dialog id="demoDialog"></dialog>
 <dialog id="ask"><p id="askText"></p><div class="row"><button id="yes" class="p">Confirm</button><button id="no">Cancel</button></div></dialog>
 
 <script src="./config.js" onerror="this.remove()"></script>
@@ -79,15 +85,64 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border)
 const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
 window.OMNI_CONFIG=Object.freeze({ENV:"safelane-backup-wa",API_URL:URL_,submitEndpoint:URL_,WA_BACKUP_URL:URL_});
 const KEY="omniqr_backup_admin_token",DAY=864e5,TTL=30*60e3;
-const CATS=["VEH","KID","MED","GAT","KEY","BAG","PET","CRD","REV"],STATS=["ACTIVE","PAUSED","LOCKED","UNCLAIMED"],PLANS=["FOUNDING_FREE_1Y","ANNUAL_199","TRIAL","EXPIRED","COMPED"],ROUTES=["BOTH","OWNER","FAMILY"],PAY=["PAID","PENDING","FAILED","WAIVED"];
+const CATS=["VEH","KID","MED","GAT","KEY","BAG","PET","CRD","REV"];
+const ALERT_CATS=["VEH","KID","MED","GAT","KEY","BAG","PET"];
+const STATS=["ACTIVE","PAUSED","LOCKED","UNCLAIMED"],PLANS=["FOUNDING_FREE_1Y","ANNUAL_199","TRIAL","EXPIRED","COMPED"],ROUTES=["BOTH","OWNER","FAMILY"],PAY=["PAID","PENDING","FAILED","WAIVED"];
+
+const ALERT_OPTIONS={
+  VEH:[
+    {id:"WRONG_PARKING",label:"🚨 Wrong parking / blocking (रास्ता/गेट रोक रही है)"},
+    {id:"HELPFUL_ALERT",label:"💡 Helpful alert (lights / window / tyre)"},
+    {id:"ACCIDENT_EMERGENCY",label:"🛑 Accident / hit or emergency (112)"},
+    {id:"REMARK_OTHER",label:"✍️ Remark / other (कस्टम संदेश)"}
+  ],
+  KID:[
+    {id:"KID_UNWELL",label:"🩺 Child unwell / needs medical help"},
+    {id:"KID_FOUND_SAFE",label:"✅ Child found safely"},
+    {id:"KID_LOST_GUARDIAN",label:"🧭 Lost child / needs guardian"},
+    {id:"SCHOOL_DESK",label:"🏫 At school / security desk"},
+    {id:"KID_REMARK",label:"✍️ Remark / other"}
+  ],
+  MED:[
+    {id:"ELDER_WALK_FALL",label:"👴 Senior / old-age walk fall or unwell"},
+    {id:"HOSPITAL_SHIFT",label:"🚑 Shifting to hospital / urgent care"},
+    {id:"ALLERGY_MED_CHECK",label:"💊 Allergy / medication check"},
+    {id:"CALL_FAMILY_NOW",label:"📲 Call family / caregiver immediately"},
+    {id:"MED_REMARK",label:"✍️ Remark / other"}
+  ],
+  GAT:[
+    {id:"GUEST_DOOR",label:"👋 Guest / visitor at door"},
+    {id:"DELIVERY_PARCEL",label:"📦 Delivery / parcel check-in"},
+    {id:"SERVICE_STAFF",label:"🛠️ Technician / service staff at gate"},
+    {id:"URGENT_DOOR",label:"⚡ Urgent gate / society check"},
+    {id:"GAT_REMARK",label:"✍️ Remark / other"}
+  ],
+  KEY:[
+    {id:"KEY_FOUND",label:"🗝️ Keys found / recovery"},
+    {id:"KEY_SECURITY_DESK",label:"🏢 Left at security / reception desk"},
+    {id:"KEY_REMARK",label:"✍️ Remark / other"}
+  ],
+  BAG:[
+    {id:"BAG_FOUND",label:"💼 Bag / item found"},
+    {id:"BAG_SECURITY_DESK",label:"🛡️ Handed to security / lost-and-found"},
+    {id:"BAG_REMARK",label:"✍️ Remark / other"}
+  ],
+  PET:[
+    {id:"PET_FOUND_SAFE",label:"🐶 Pet found / safe nearby"},
+    {id:"PET_INJURED",label:"🏥 Pet injured / needs vet help"},
+    {id:"PET_LOST",label:"📍 Pet wandering / needs owner"},
+    {id:"PET_REMARK",label:"✍️ Remark / other"}
+  ]
+};
+
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const digits=v=>String(v||"").replace(/\D/g,"").slice(-10);
 const mask=v=>{const d=String(v||"").replace(/\D/g,"");return d?"••••••"+d.slice(-4):"Not set"};
 const iso=t=>new Date(t).toISOString().slice(0,10);
 const when=v=>v?new Date(v).toLocaleString("en-IN"):"Never";
-const opts=(a,v,all)=>(all?`<option value="">${all}</option>`:"")+a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
-let session=null,owners=[],overview={},demo=false;
+const opts=(a,v,all)=>(all?`<option value="">${all}</option>`:"")+a.map(x=>`<option value="${esc(x)}"${x===v?" selected":""}>${esc(x)}</option>`).join("");
+let session=null,owners=[],overview={},demo=false,pollTimer=null;
 
 function note(text,bad,retry){
   const m=$("msg");m.innerHTML=text?`<div class="note${bad?" e":""}">${esc(text)} </div>`:"";
@@ -113,25 +168,26 @@ async function api(action,data={}){
   return j;
 }
 function clean(o){
-  return{tag:String(o.tag||o.tagId||""),name:o.name||o.ownerName||"",label:o.label||"",cat:o.category||"",status:o.status||"UNCLAIMED",route:o.route||"BOTH",
+  return{tag:String(o.tag||o.tagId||""),name:o.name||o.ownerName||"",label:o.label||"",cat:String(o.category||"").toUpperCase(),status:o.status||"UNCLAIMED",route:o.route||"BOTH",
   phone:mask(o.ownerPhone),family:mask(o.familyPhone),lastAlert:o.lastAlert||"",plan:o.plan||"TRIAL",cycle:o.billingCycle||"YEARLY",start:String(o.startDate||"").slice(0,10),expiry:String(o.expiryDate||"").slice(0,10),auto:o.autoRenew===true||o.autoRenew==="TRUE",pay:o.paymentStatus||"PENDING",invoice:o.invoiceRef||""};
 }
 function sample(){
   const now=Date.now();
   return CATS.map((c,i)=>clean({tag:`DEMO-${c}-00${i+1}`,ownerName:"Sample owner "+(i+1),label:c+" sample item",category:c,status:STATS[i%4],route:ROUTES[i%3],ownerPhone:"000000100"+i,familyPhone:"000000200"+i,lastAlert:i%2?new Date(now-i*36e5).toISOString():"",plan:PLANS[i%5],startDate:iso(now-300*DAY),expiryDate:iso(now+(i*12-10)*DAY),paymentStatus:PAY[i%4]}));
 }
-async function sync(){
+async function sync(silent=false){
   if(demo){owners=owners.length?owners:sample();overview={alerts24h:4};$("health").textContent="Offline preview: nothing is sent or saved.";return render()}
-  const t=performance.now();$("health").textContent="Syncing…";
+  const t=performance.now();if(!silent)$("health").textContent="Syncing…";
   try{
     const[a,b]=await Promise.all([api("admin_overview"),api("admin_owners")]);
     const list=b.owners||b.data;
     if(!Array.isArray(list))throw new Error("The owner list is missing from the reply.");
     overview=a.overview||a.data||{};owners=list.map(clean);
-    $("health").textContent=`Last sync ${when(Date.now())}, latency ${Math.round(performance.now()-t)} ms`;
+    const dot=document.createElement("span");dot.className="live-dot";
+    $("health").innerHTML="";$("health").append(dot,`Last sync ${when(Date.now())}, latency ${Math.round(performance.now()-t)} ms • ${owners.length} tags`);
     if($("msg").querySelector(".e"))note("");
     render();
-  }catch(e){$("health").textContent="Last sync failed";if(session)note(e.message,true,sync)}
+  }catch(e){$("health").textContent="Last sync failed";if(session&&!silent)note(e.message,true,sync)}
 }
 const filtered=()=>{
   const q=$("q").value.trim().toLowerCase();
@@ -146,18 +202,64 @@ function render(){
   ["Renewals due in 30 days",count(o=>o.plan==="ANNUAL_199"&&o.expiry>=today&&o.expiry<=soon)],
   ["MRR / ARR estimate","₹"+Math.round(paid*199/12)+" / ₹"+paid*199],["Alerts in 24h",overview.alerts24h??"—"]];
   $("kpis").innerHTML=k.map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join("");
-  $("rows").innerHTML=filtered().map(o=>`<tr><td><b>${esc(o.tag)}</b><br><small>${esc(o.cat)}</small></td><td>${esc(o.name||"Unclaimed")}<br><small>${esc(o.label)}</small></td><td>${o.phone}</td><td>${o.family}</td><td>${esc(o.route)}</td><td><span class="tag">${esc(o.status)}</span></td><td>${esc(o.plan)}<br><small>${esc(o.expiry)}</small></td><td>${esc(when(o.lastAlert))}</td><td><button data-tag="${esc(o.tag)}">Manage</button> <a href="./alert.html?tag=${encodeURIComponent(o.tag)}">Alert page</a></td></tr>`).join("")||'<tr><td colspan="9">No tags match. Clear the filters or sync again.</td></tr>';
+  $("rows").innerHTML=filtered().map(o=>`<tr><td><b>${esc(o.tag)}</b><br><small>${esc(o.cat)}</small></td><td>${esc(o.name||"Unclaimed")}<br><small>${esc(o.label)}</small></td><td>${o.phone}</td><td>${o.family}</td><td>${esc(o.route)}</td><td><span class="tag">${esc(o.status)}</span></td><td>${esc(o.plan)}<br><small>${esc(o.expiry)}</small></td><td>${esc(when(o.lastAlert))}</td><td><button data-tag="${esc(o.tag)}">Manage</button> <button data-demo="${esc(o.tag)}">Demo alert</button> <a href="./alert.html?tag=${encodeURIComponent(o.tag)}">Alert page</a></td></tr>`).join("")||'<tr><td colspan="9">No tags match. Click "Reset filters" or sync again.</td></tr>';
+}
+function optionHtml(cat,selectedId){
+  const list=ALERT_OPTIONS[cat]||ALERT_OPTIONS.VEH;
+  return list.map(x=>`<option value="${esc(x.id)}"${x.id===selectedId?" selected":""}>${esc(x.label)}</option>`).join("");
+}
+function openDemoAlert(presetTag="",presetCat=""){
+  const d=$("demoDialog");
+  const initCat=ALERT_CATS.includes(presetCat)?presetCat:"VEH";
+  const tagOptions=`<option value="">Type custom Tag ID below</option>`+owners.map(o=>`<option value="${esc(o.tag)}" data-cat="${esc(o.cat)}"${o.tag===presetTag?" selected":""}>${esc(o.tag)} (${esc(o.cat)} • ${esc(o.name||"Unclaimed")})</option>`).join("");
+  d.innerHTML=`<div class="row"><h2 style="margin:0 auto 0 0">Admin Demo / Test Alert</h2><button id="dx">Close</button></div>
+  <div id="dmsg" role="alert" style="color:var(--bad)"></div>
+  <div class="grid">
+    <label>Select registered user/tag<select id="dTagSel">${tagOptions}</select></label>
+    <label>Or Tag ID<input id="dTag" value="${esc(presetTag||"OMN-VEH-001")}" placeholder="e.g. OMN-KID-001"></label>
+    <label>Category (Admin full selector)<select id="dCat">${opts(ALERT_CATS,initCat)}</select></label>
+    <label>Alert option (full list)<select id="dReason">${optionHtml(initCat,"")}</select></label>
+    <label>Route<select id="dRoute">${opts(["BOTH","OWNER","FAMILY","DIAL_112_FAMILY"],"BOTH")}</select></label>
+  </div>
+  <label style="margin-top:10px">Demo note (optional)<input id="dNote" placeholder="Demo alert for client walkthrough"></label>
+  <div class="row" style="margin-top:12px"><button class="p" id="dSend">Send Demo Alert</button></div>`;
+  d.showModal();
+  $("dx").onclick=()=>d.close();
+  $("dCat").onchange=()=>{ $("dReason").innerHTML=optionHtml($("dCat").value,""); };
+  $("dTagSel").onchange=()=>{
+    const opt=$("dTagSel").selectedOptions[0];
+    if(opt&&opt.value){
+      $("dTag").value=opt.value;
+      const c=opt.dataset.cat;
+      if(ALERT_CATS.includes(c)){$("dCat").value=c;$("dReason").innerHTML=optionHtml(c,"");}
+    }
+  };
+  $("dSend").onclick=async()=>{
+    const tag=$("dTag").value.trim().toUpperCase();
+    const cat=$("dCat").value;
+    const reasonId=$("dReason").value;
+    const reasonLabel=$("dReason").selectedOptions[0]?.textContent||reasonId;
+    const route=$("dRoute").value;
+    const noteText=$("dNote").value.trim();
+    if(!tag){$("dmsg").textContent="Enter a Tag ID.";return;}
+    if(demo){d.close();note(`Demo alert queued in preview for ${tag} (${cat}: ${reasonLabel}).`);return;}
+    try{
+      await api("admin_send_test_alert",{tag,category:cat,reasonId,reasonLabel,route,note:noteText,demo:true});
+      d.close();note(`Demo alert sent for ${tag} (${cat}).`);sync(true);
+    }catch(e){$("dmsg").textContent=e.message;}
+  };
 }
 async function save(o,action,data,local){
   try{
     if(!demo)await api(action,{tag:o.tag,...data});
     Object.assign(o,local);render();$("drawer").close();
     note(demo?"Changed in preview only.":"Saved.");
-    if(!demo)sync();
+    if(!demo)sync(true);
   }catch(e){const x=$("dmsg");if(x)x.textContent=e.message}
 }
 function open_(o){
   const d=$("drawer");
+  const catForAlert=ALERT_CATS.includes(o.cat)?o.cat:"VEH";
   d.innerHTML=`<div class="row"><h2 style="margin:0 auto 0 0">${esc(o.tag)}</h2><button id="x">Close</button></div>
   <div id="dmsg" role="alert" style="color:var(--bad)"></div>
   <div class="grid"><label>Item or vehicle label<input id="eLabel" value="${esc(o.label)}"></label>
@@ -167,7 +269,7 @@ function open_(o){
   <label>New owner mobile (now ${o.phone})<input id="eOwn" inputmode="tel" autocomplete="off"></label>
   <label>New family mobile (now ${o.family})<input id="eFam" inputmode="tel" autocomplete="off"></label></div>
   <small>To change a number, enter both so they can be compared.</small>
-  <div class="row"><button class="p" id="sOwner">Save tag</button><button id="ping">Send test ping</button><button id="logs">View logs</button></div><div id="logBox"></div>
+  <div class="row"><button class="p" id="sOwner">Save tag</button><button id="ping">Send test ping</button><button id="demoOne">Demo alert (all options)</button><button id="logs">View logs</button></div><div id="logBox"></div>
   <h2>Subscription</h2>
   <div class="grid"><label>Plan<select id="ePlan">${opts(PLANS,o.plan)}</select></label>
   <label>Billing cycle<select id="eCycle">${opts(["YEARLY","ONE_TIME","NONE"],o.cycle)}</select></label>
@@ -189,6 +291,7 @@ function open_(o){
   };
   const base=()=>{const t=iso(Date.now()),e=v("eExp");return new Date(e>t?e:t)};
   $("x").onclick=()=>d.close();
+  $("demoOne").onclick=()=>{d.close();openDemoAlert(o.tag,catForAlert);};
   $("sOwner").onclick=async()=>{
     const a=v("eOwn"),b=v("eFam"),status=v("eStatus"),data={label:v("eLabel"),route:v("eRoute"),status};
     if(a||b){
@@ -233,12 +336,17 @@ function csv(name,cols){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv"}));a.download=`safelane-${name}-${iso(Date.now())}.csv`;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(()=>{if(session&&!demo&&$("autoSync").checked)sync(true);},30000);
+}
 function start(s){
   session=s;demo=!!s.demo;
   $("gate").hidden=true;$("app").hidden=false;$("outBtn").hidden=false;
-  sync();
+  sync(false);startPolling();
 }
 function signOut(text){
+  clearInterval(pollTimer);
   localStorage.removeItem(KEY);session=null;owners=[];demo=false;
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   $("rows").innerHTML=$("kpis").innerHTML=$("drawer").innerHTML="";
@@ -256,12 +364,17 @@ $("loginForm").onsubmit=async e=>{
 };
 $("demoBtn").onclick=()=>{note("Offline preview with sample data.");start({demo:true,exp:Date.now()+TTL})};
 $("outBtn").onclick=()=>signOut("Signed out.");
-$("sync").onclick=sync;
+$("sync").onclick=()=>sync(false);
+$("openDemoAlert").onclick=()=>openDemoAlert("","VEH");
+$("clearFilters").onclick=()=>{$("q").value=$("fc").value=$("fs").value=$("fp").value="";render();};
 $("copy").onclick=()=>navigator.clipboard.writeText(URL_).then(()=>note("URL copied."),()=>note("Copy failed.",true));
 $("url").textContent=URL_.slice(0,42)+"…"+URL_.slice(-10);
 $("fc").innerHTML=opts(CATS,"","All categories");$("fs").innerHTML=opts(STATS,"","All statuses");$("fp").innerHTML=opts(PLANS,"","All plans");
 ["q","fc","fs","fp"].forEach(i=>$(i).oninput=render);
-$("rows").onclick=e=>{const t=e.target.dataset.tag;if(t){const o=owners.find(x=>x.tag===t);if(o)open_(o)}};
+$("rows").onclick=e=>{
+  const t=e.target.dataset.tag;if(t){const o=owners.find(x=>x.tag===t);if(o)open_(o);return;}
+  const dm=e.target.dataset.demo;if(dm){const o=owners.find(x=>x.tag===dm);openDemoAlert(dm,o?o.cat:"VEH");}
+};
 $("csvO").onclick=()=>csv("owners",["tag","name","label","cat","status","route","phone","family","lastAlert"]);
 $("csvS").onclick=()=>csv("subscriptions",["tag","name","plan","cycle","start","expiry","auto","pay","invoice"]);
 function theme(t){
