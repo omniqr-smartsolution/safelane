@@ -80,6 +80,50 @@ const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60
 window.OMNI_CONFIG=Object.freeze({ENV:"safelane-backup-wa",API_URL:URL_,submitEndpoint:URL_,WA_BACKUP_URL:URL_});
 const KEY="omniqr_backup_admin_token",DAY=864e5,TTL=30*60e3;
 const CATS=["VEH","KID","MED","GAT","KEY","BAG","PET","CRD","REV"],STATS=["ACTIVE","PAUSED","LOCKED","UNCLAIMED"],PLANS=["FOUNDING_FREE_1Y","ANNUAL_199","TRIAL","EXPIRED","COMPED"],ROUTES=["BOTH","OWNER","FAMILY"],PAY=["PAID","PENDING","FAILED","WAIVED"];
+const DEMO_ALERTS={
+  VEH:[
+    {id:"WRONG_PARKING",label:"Wrong parking / blocking — गाड़ी गलत जगह पार्क है या रास्ता रोक रही है"},
+    {id:"HELPFUL_ALERT",label:"Helpful alert — मदद/सावधानी (लाइट, शीशा, डिक्की खुली होना या टायर)"},
+    {id:"ACCIDENT_EMERGENCY",label:"Accident / hit or bump — Emergency या एक्सीडेंट जैसी स्थिति"},
+    {id:"REMARK_OTHER",label:"Remark / Other — कोई अन्य ज़रूरी बात या अलर्ट"}
+  ],
+  KID:[
+    {id:"KID_UNWELL",label:"Child unwell / needs help — बच्चे की तबीयत ठीक नहीं है / मदद चाहिए"},
+    {id:"KID_FOUND_SAFE",label:"Child found safe — बच्चा सुरक्षित मिला है, कृपया संपर्क करें"},
+    {id:"KID_LOST_GUARDIAN",label:"Child lost / emergency — बच्चा अकेला है / तुरंत अभिभावक से संपर्क"},
+    {id:"SCHOOL_DESK",label:"School / gate desk — स्कूल या गेट डेस्क पर सूचना"}
+  ],
+  MED:[
+    {id:"ELDER_WALK_FALL",label:"Fall / walk assistance — गिरने या चलने में मदद की ज़रूरत है"},
+    {id:"HOSPITAL_SHIFT",label:"Hospital / urgent care — तुरंत चिकित्सा सहायता / अस्पताल"},
+    {id:"ALLERGY_MED_CHECK",label:"Allergy / medicine check — एलर्जी या दवाई से जुड़ी जानकारी"},
+    {id:"CALL_FAMILY_NOW",label:"Call family immediately — परिवार को तुरंत सूचित करें"}
+  ],
+  GAT:[
+    {id:"GUEST_DOOR",label:"Guest at gate / door — गेट/दरवाज़े पर मेहमान हैं"},
+    {id:"DELIVERY_PARCEL",label:"Delivery / parcel — डिलीवरी या पार्सल आया है"},
+    {id:"SERVICE_STAFF",label:"Service staff / maintenance — सर्विस स्टाफ आया है"},
+    {id:"URGENT_DOOR",label:"Urgent gate alert — गेट/दरवाज़े पर ज़रूरी सूचना"}
+  ],
+  KEY:[
+    {id:"KEY_FOUND",label:"Keys found — चाबियाँ मिली हैं"},
+    {id:"KEY_SECURITY_DESK",label:"Submitted at security desk — सुरक्षा डेस्क पर जमा है"},
+    {id:"KEY_REMARK",label:"Remark / Other — कोई अन्य जानकारी"}
+  ],
+  BAG:[
+    {id:"BAG_FOUND",label:"Bag / luggage found — बैग / सामान मिला है"},
+    {id:"BAG_SECURITY_DESK",label:"Submitted at security desk — सुरक्षा डेस्क पर जमा है"},
+    {id:"BAG_REMARK",label:"Remark / Other — कोई अन्य जानकारी"}
+  ],
+  PET:[
+    {id:"PET_FOUND_SAFE",label:"Pet found safe — पालतू सुरक्षित मिला है"},
+    {id:"PET_INJURED",label:"Pet injured / urgent — पालतू घायल है / तुरंत मदद"},
+    {id:"PET_LOST",label:"Pet spotted / roaming — पालतू यहाँ दिखाई दिया है"},
+    {id:"PET_REMARK",label:"Remark / Other — कोई अन्य जानकारी"}
+  ],
+  CRD:[{id:"REMARK_OTHER",label:"Demo card alert — कार्ड टैग टेस्ट अलर्ट"}],
+  REV:[{id:"REMARK_OTHER",label:"Demo review alert — रिव्यू टैग टेस्ट अलर्ट"}]
+};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const digits=v=>String(v||"").replace(/\D/g,"").slice(-10);
@@ -168,6 +212,11 @@ function open_(o){
   <label>New family mobile (now ${o.family})<input id="eFam" inputmode="tel" autocomplete="off"></label></div>
   <small>To change a number, enter both so they can be compared.</small>
   <div class="row"><button class="p" id="sOwner">Save tag</button><button id="ping">Send test ping</button><button id="logs">View logs</button></div><div id="logBox"></div>
+  <h2>Demo / test alert</h2>
+  <div class="grid"><label>Alert category<select id="dCat">${opts(CATS,o.cat||"VEH")}</select></label>
+  <label>Alert option<select id="dReason"></select></label>
+  <label>Test note (optional)<input id="dNote" placeholder="Demo / testing note"></label></div>
+  <div class="row"><button class="p" id="sendDemoAlert">Send demo alert</button></div>
   <h2>Subscription</h2>
   <div class="grid"><label>Plan<select id="ePlan">${opts(PLANS,o.plan)}</select></label>
   <label>Billing cycle<select id="eCycle">${opts(["YEARLY","ONE_TIME","NONE"],o.cycle)}</select></label>
@@ -181,6 +230,12 @@ function open_(o){
   <div class="row"><button class="p" id="sSub">Save subscription</button><button id="extend">Extend</button><button id="renew">Mark renewal paid</button><button id="comp" class="d">Apply coupon or comp</button><button id="refund" class="d">Record refund</button></div>`;
   d.showModal();
   const v=id=>$(id).value.trim(),err=t=>$("dmsg").textContent=t;
+  const fillDemoOpts=()=>{
+    const list=DEMO_ALERTS[v("dCat")]||DEMO_ALERTS.VEH;
+    $("dReason").innerHTML=list.map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join("");
+  };
+  fillDemoOpts();
+  $("dCat").onchange=fillDemoOpts;
   const sub=()=>({plan:v("ePlan"),cycle:v("eCycle"),start:v("eStart"),expiry:v("eExp"),pay:v("ePay"),invoice:v("eInv"),auto:$("eAuto").checked});
   const sendSub=async(op,patch,ask)=>{
     if(ask&&!await confirmBox(ask))return;
@@ -218,6 +273,20 @@ function open_(o){
     if(demo)return err("Test pings are off in preview.");
     if(!await confirmBox(`Send a test alert for ${o.tag}? Contacts may receive a message.`))return;
     try{await api("admin_update_owner",{tag:o.tag,op:"test_ping"});err("Test ping requested.")}catch(e){err(e.message)}
+  };
+  $("sendDemoAlert").onclick=async()=>{
+    const cat=v("dCat")||o.cat||"VEH";
+    const sel=$("dReason");
+    const reasonId=sel.value||"REMARK_OTHER";
+    const reasonLabel=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:reasonId;
+    const testNote=v("dNote");
+    if(demo)return err(`Preview only: [${cat}] ${reasonLabel}${testNote?" ("+testNote+")":""}`);
+    if(!await confirmBox(`Send demo alert for ${o.tag}?\nCategory: ${cat}\nAlert: ${reasonLabel}`))return;
+    try{
+      await api("alert",{tag:o.tag,category:cat,reasonId,reasonLabel,issue:reasonLabel,note:testNote,targetRoute:v("eRoute")||o.route||"BOTH",clientInfo:"admin_demo_alert",demo:true,requestId:"DEMO-"+Date.now()});
+      err(`Demo alert sent (${cat}: ${reasonId}).`);
+      o.lastAlert=new Date().toISOString();render();
+    }catch(e){err(e.message)}
   };
   $("logs").onclick=async()=>{
     const box=$("logBox");box.textContent="Loading…";
