@@ -64,7 +64,7 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border)
 <section>
 <h2>Backup health</h2>
 <div class="row"><code id="url"></code><button id="copy">Copy URL</button><button id="sync" class="p">Sync now</button></div>
-<div class="m">Target sheet: Backup_WA_Test_2026-12-23 (Multitab Owners_&lt;CAT&gt;)<br><span id="health">Not synced yet</span></div>
+<div class="m">Target sheet: Backup_WA_Test_2026-12-23<br><span id="health">Not synced yet</span></div>
 </section>
 </div>
 </main>
@@ -80,37 +80,6 @@ const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60
 window.OMNI_CONFIG=Object.freeze({ENV:"safelane-backup-wa",API_URL:URL_,submitEndpoint:URL_,WA_BACKUP_URL:URL_});
 const KEY="omniqr_backup_admin_token",DAY=864e5,TTL=30*60e3;
 const CATS=["VEH","KID","MED","GAT","KEY","BAG","PET","CRD","REV"],STATS=["ACTIVE","PAUSED","LOCKED","UNCLAIMED"],PLANS=["FOUNDING_FREE_1Y","ANNUAL_199","TRIAL","EXPIRED","COMPED"],ROUTES=["BOTH","OWNER","FAMILY"],PAY=["PAID","PENDING","FAILED","WAIVED"];
-const DEMO_ALERTS={
-  VEH:[
-    {id:"WRONG_PARKING",label:"Wrong parking / blocking — गाड़ी गलत जगह पार्क है या रास्ता रोक रही है"},
-    {id:"HELPFUL_ALERT",label:"Helpful alert — मदद/सावधानी (लाइट, शीशा, डिक्की या टायर)"},
-    {id:"ACCIDENT_EMERGENCY",label:"Accident / hit or bump — Emergency या एक्सीडेंट जैसी स्थिति"},
-    {id:"REMARK_OTHER",label:"Remark / Other — कोई अन्य ज़रूरी बात या अलर्ट"}
-  ],
-  KID:[
-    {id:"KID_UNWELL",label:"Child unwell — बच्चे की तबीयत ठीक नहीं है"},
-    {id:"KID_FOUND_SAFE",label:"Child found safe — बच्चा सुरक्षित मिला है"},
-    {id:"KID_LOST_GUARDIAN",label:"Lost child / guardian — अभिभावक से संपर्क करें"},
-    {id:"SCHOOL_DESK",label:"School / gate desk — सुरक्षा डेस्क पर सूचना"}
-  ],
-  MED:[
-    {id:"ELDER_WALK_FALL",label:"Fall / walk help — गिरने या चलने में मदद"},
-    {id:"HOSPITAL_SHIFT",label:"Hospital / urgent care — तुरंत अस्पताल सहायता"},
-    {id:"ALLERGY_MED_CHECK",label:"Allergy / medicine check — दवाई / एलर्जी जानकारी"},
-    {id:"CALL_FAMILY_NOW",label:"Call family immediately — परिवार को तुरंत कॉल करें"}
-  ],
-  GAT:[
-    {id:"GUEST_DOOR",label:"Guest at door — गेट/दरवाज़े पर मेहमान"},
-    {id:"DELIVERY_PARCEL",label:"Delivery / parcel — पार्सल / डिलीवरी"},
-    {id:"SERVICE_STAFF",label:"Service staff — सर्विस / मेंटेनेंस स्टाफ"},
-    {id:"URGENT_DOOR",label:"Urgent gate alert — ज़रूरी गेट सूचना"}
-  ],
-  KEY:[{id:"KEY_FOUND",label:"Keys found — चाबियाँ मिली हैं"},{id:"KEY_REMARK",label:"Remark / Other — अन्य जानकारी"}],
-  BAG:[{id:"BAG_FOUND",label:"Bag found — बैग / सामान मिला है"},{id:"BAG_REMARK",label:"Remark / Other — अन्य जानकारी"}],
-  PET:[{id:"PET_FOUND_SAFE",label:"Pet found safe — पालतू सुरक्षित मिला है"},{id:"PET_INJURED",label:"Pet injured — पालतू घायल / मदद चाहिए"}],
-  CRD:[{id:"REMARK_OTHER",label:"Demo card alert — कार्ड टैग टेस्ट अलर्ट"}],
-  REV:[{id:"REMARK_OTHER",label:"Demo review alert — रिव्यू टैग टेस्ट अलर्ट"}]
-};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const digits=v=>String(v||"").replace(/\D/g,"").slice(-10);
@@ -135,7 +104,7 @@ async function api(action,data={}){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),20000);
   let r,j;
   try{
-    r=await fetch(URL_,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,token:session&&session.token,...data}),signal:c.signal});
+    r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,token:session&&session.token,...data}),signal:c.signal});
   }catch(e){const x=new Error("Could not reach the backup service.");x.offline=true;throw x}
   finally{clearTimeout(timer)}
   try{j=await r.json()}catch(e){throw new Error("The service sent an unreadable reply.")}
@@ -181,7 +150,7 @@ function render(){
 }
 async function save(o,action,data,local){
   try{
-    if(!demo)await api(action,{tag:o.tag,category:o.cat,...data});
+    if(!demo)await api(action,{tag:o.tag,...data});
     Object.assign(o,local);render();$("drawer").close();
     note(demo?"Changed in preview only.":"Saved.");
     if(!demo)sync();
@@ -197,12 +166,8 @@ function open_(o){
   <label>Account status<select id="eStatus">${opts([...STATS,"RESET_CLAIM"],o.status)}</select></label>
   <label>New owner mobile (now ${o.phone})<input id="eOwn" inputmode="tel" autocomplete="off"></label>
   <label>New family mobile (now ${o.family})<input id="eFam" inputmode="tel" autocomplete="off"></label></div>
+  <small>To change a number, enter both so they can be compared.</small>
   <div class="row"><button class="p" id="sOwner">Save tag</button><button id="ping">Send test ping</button><button id="logs">View logs</button></div><div id="logBox"></div>
-  <h2>Demo / test alert</h2>
-  <div class="grid"><label>Alert category<select id="dCat">${opts(CATS,o.cat||"VEH")}</select></label>
-  <label>Alert option<select id="dReason"></select></label>
-  <label>Test note (optional)<input id="dNote" placeholder="Demo / testing note"></label></div>
-  <div class="row"><button class="p" id="sendDemoAlert">Send demo alert</button></div>
   <h2>Subscription</h2>
   <div class="grid"><label>Plan<select id="ePlan">${opts(PLANS,o.plan)}</select></label>
   <label>Billing cycle<select id="eCycle">${opts(["YEARLY","ONE_TIME","NONE"],o.cycle)}</select></label>
@@ -216,12 +181,6 @@ function open_(o){
   <div class="row"><button class="p" id="sSub">Save subscription</button><button id="extend">Extend</button><button id="renew">Mark renewal paid</button><button id="comp" class="d">Apply coupon or comp</button><button id="refund" class="d">Record refund</button></div>`;
   d.showModal();
   const v=id=>$(id).value.trim(),err=t=>$("dmsg").textContent=t;
-  const fillDemoOpts=()=>{
-    const list=DEMO_ALERTS[v("dCat")]||DEMO_ALERTS.VEH;
-    $("dReason").innerHTML=list.map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join("");
-  };
-  fillDemoOpts();
-  $("dCat").onchange=fillDemoOpts;
   const sub=()=>({plan:v("ePlan"),cycle:v("eCycle"),start:v("eStart"),expiry:v("eExp"),pay:v("ePay"),invoice:v("eInv"),auto:$("eAuto").checked});
   const sendSub=async(op,patch,ask)=>{
     if(ask&&!await confirmBox(ask))return;
@@ -237,63 +196,84 @@ function open_(o){
       if(digits(a)===digits(b))return err("Owner and family mobile cannot be the same.");
       data.ownerPhone=digits(a);data.familyPhone=digits(b);
     }
-    save(o,"admin_update_owner",data,{label:data.label,route:data.route,status:status==="RESET_CLAIM"?"UNCLAIMED":status});
+    if(status!==o.status&&status==="LOCKED"&&!await confirmBox(`Lock ${o.tag}? Alerts for this tag may stop.`))return;
+    if(status==="RESET_CLAIM"&&!await confirmBox(`Revoke the claim on ${o.tag}? The owner will need to activate again.`))return;
+    const local={label:data.label,route:data.route,status:status==="RESET_CLAIM"?"UNCLAIMED":status};
+    if(a){local.phone=mask(data.ownerPhone);local.family=mask(data.familyPhone)}
+    save(o,"admin_update_owner",data,local);
   };
-  $("sSub").onclick=()=>sendSub("update",{});
-  $("extend").onclick=()=>{const n=Number(v("eDays"));sendSub("extend",{expiry:iso(+base()+n*DAY)},`Extend ${o.tag} by ${n} days?`)};
+  $("sSub").onclick=()=>{
+    const s=sub(),risky=s.plan!==o.plan||s.pay!==o.pay;
+    sendSub("update",{},risky&&`Change plan or payment status for ${o.tag}?`);
+  };
+  $("extend").onclick=()=>{
+    const n=Number(v("eDays"));
+    if(!Number.isInteger(n)||n<1||n>366)return err("Enter 1 to 366 days.");
+    sendSub("extend",{expiry:iso(+base()+n*DAY)},`Extend ${o.tag} by ${n} days?`);
+  };
   $("renew").onclick=()=>{const t=base();t.setUTCFullYear(t.getUTCFullYear()+1);sendSub("renew",{plan:"ANNUAL_199",cycle:"YEARLY",pay:"PAID",expiry:iso(t)},`Mark ₹199 renewal paid for ${o.tag}?`)};
-  $("comp").onclick=()=>sendSub("comp",{plan:"COMPED",pay:"WAIVED",auto:false},`Comp ${o.tag}?`);
-  $("refund").onclick=()=>sendSub("refund",{plan:"EXPIRED",pay:"WAIVED",auto:false},`Record refund for ${o.tag}?`);
+  $("comp").onclick=()=>sendSub("comp",{plan:"COMPED",pay:"WAIVED",auto:false},`Comp ${o.tag}? Payment will be waived.`);
+  $("refund").onclick=()=>sendSub("refund",{plan:"EXPIRED",pay:"WAIVED",auto:false},`Record a refund for ${o.tag}? The plan will expire. No money is moved from here.`);
   $("ping").onclick=async()=>{
     if(demo)return err("Test pings are off in preview.");
-    await api("admin_update_owner",{tag:o.tag,category:o.cat,op:"test_ping"});
-    err("Test ping mail sent.");
-  };
-  $("sendDemoAlert").onclick=async()=>{
-    const cat=v("dCat")||o.cat||"VEH";
-    const sel=$("dReason");
-    const reasonId=sel.value||"REMARK_OTHER";
-    const testNote=v("dNote");
-    if(demo)return err(`Preview only: [${cat}] ${reasonId}`);
-    await api("alert",{tag:o.tag,category:cat,reasonId,note:testNote,targetRoute:v("eRoute")||o.route||"BOTH",senderName:"AdminDemo"});
-    err(`Demo alert sent & logged in Alert_Logs (${cat}).`);
-    o.lastAlert=new Date().toISOString();render();
+    if(!await confirmBox(`Send a test alert for ${o.tag}? Contacts may receive a message.`))return;
+    try{await api("admin_update_owner",{tag:o.tag,op:"test_ping"});err("Test ping requested.")}catch(e){err(e.message)}
   };
   $("logs").onclick=async()=>{
     const box=$("logBox");box.textContent="Loading…";
-    const r=demo?{logs:[]}:await api("admin_logs",{tag:o.tag});
-    box.innerHTML=(r.logs||[]).slice(0,15).map(l=>`<div class="note">${esc(when(l.timestamp))}: ${esc(l.type)} ${esc(l.message)}</div>`).join("")||"No recent logs.";
+    try{
+      const r=demo?{logs:[]}:await api("admin_logs",{tag:o.tag}),a=r.logs||r.data||[];
+      box.innerHTML=a.slice(0,20).map(l=>`<div class="note">${esc(when(l.time||l.timestamp))}: ${esc(l.type||"Alert")} ${esc(String(l.message||"").replace(/\+?\d[\d\s-]{8,}\d/g,"[number hidden]"))}</div>`).join("")||"No recent logs.";
+    }catch(e){box.textContent=e.message}
   };
 }
 function csv(name,cols){
   const cell=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
   const text=[cols,...filtered().map(o=>cols.map(c=>o[c]))].map(r=>r.map(cell).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv"}));a.download=`safelane-${name}-${iso(Date.now())}.csv`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-function start(s){session=s;demo=!!s.demo;$("gate").hidden=true;$("app").hidden=false;$("outBtn").hidden=false;sync()}
-function signOut(text){localStorage.removeItem(KEY);session=null;owners=[];demo=false;$("app").hidden=$("outBtn").hidden=true;$("gate").hidden=false;$("demoBtn").hidden=true;note(text||"")}
+function start(s){
+  session=s;demo=!!s.demo;
+  $("gate").hidden=true;$("app").hidden=false;$("outBtn").hidden=false;
+  sync();
+}
+function signOut(text){
+  localStorage.removeItem(KEY);session=null;owners=[];demo=false;
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  $("rows").innerHTML=$("kpis").innerHTML=$("drawer").innerHTML="";
+  $("app").hidden=$("outBtn").hidden=true;$("gate").hidden=false;$("demoBtn").hidden=true;
+  note(text||"");
+}
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();note("Checking…");$("demoBtn").hidden=true;
   try{
     const r=await api("admin_login",{email:$("email").value.trim(),passcode:$("pass").value});
-    if(!r.token)throw new Error("No session token.");
+    if(!r.token)throw new Error("Sign-in reply had no session token.");
     const s={token:r.token,exp:Math.min(Number(r.expiresAt)||Infinity,Date.now()+TTL)};
     localStorage.setItem(KEY,JSON.stringify(s));$("pass").value="";note("");start(s);
   }catch(x){note(x.message,true);$("demoBtn").hidden=!x.offline}
 };
-$("demoBtn").onclick=()=>{note("Offline preview.");start({demo:true,exp:Date.now()+TTL})};
+$("demoBtn").onclick=()=>{note("Offline preview with sample data.");start({demo:true,exp:Date.now()+TTL})};
 $("outBtn").onclick=()=>signOut("Signed out.");
 $("sync").onclick=sync;
-$("copy").onclick=()=>navigator.clipboard.writeText(URL_).then(()=>note("URL copied."));
+$("copy").onclick=()=>navigator.clipboard.writeText(URL_).then(()=>note("URL copied."),()=>note("Copy failed.",true));
 $("url").textContent=URL_.slice(0,42)+"…"+URL_.slice(-10);
 $("fc").innerHTML=opts(CATS,"","All categories");$("fs").innerHTML=opts(STATS,"","All statuses");$("fp").innerHTML=opts(PLANS,"","All plans");
 ["q","fc","fs","fp"].forEach(i=>$(i).oninput=render);
 $("rows").onclick=e=>{const t=e.target.dataset.tag;if(t){const o=owners.find(x=>x.tag===t);if(o)open_(o)}};
 $("csvO").onclick=()=>csv("owners",["tag","name","label","cat","status","route","phone","family","lastAlert"]);
 $("csvS").onclick=()=>csv("subscriptions",["tag","name","plan","cycle","start","expiry","auto","pay","invoice"]);
-function theme(t){const night=t==="night";document.documentElement.dataset.theme=night?"night":"day";$("themeColorMeta").content=night?"#070f1a":"#f6f3ec";$("themeBtn").textContent=night?"Day mode":"Night mode"}
+function theme(t){
+  const night=t==="night";
+  document.documentElement.dataset.theme=night?"night":"day";
+  $("themeColorMeta").content=night?"#070f1a":"#f6f3ec";
+  $("themeBtn").textContent=night?"Day mode":"Night mode";
+}
 theme(localStorage.getItem("omniqr_theme"));
 $("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="night"?"day":"night";localStorage.setItem("omniqr_theme",t);theme(t)};
+addEventListener("storage",e=>{if(e.key==="omniqr_theme")theme(e.newValue);if(e.key===KEY&&!e.newValue&&session&&!demo)signOut("Signed out in another tab.")});
+setInterval(()=>{if(session&&Date.now()>session.exp)signOut("Session expired. Sign in again.")},15000);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.token&&s.exp>Date.now())start(s)}catch(e){localStorage.removeItem(KEY)}
 })();
 </script>
