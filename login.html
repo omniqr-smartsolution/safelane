@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
-<title>OmniQR • SafeLane Sign In</title>
+<title>OmniQR • SafeLane Owner Login</title>
 <style>
 :root{--bg:#f6f3ec;--surface:#fffdf9;--surface-2:#efeae0;--border:#ddd6c9;--ink:#0f1e2e;--muted:#516273;--teal:#0f766e;--on:#fff;--bad:#b42318;color-scheme:light}
 [data-theme=night]{--bg:#070f1a;--surface:#0e1b2d;--surface-2:#13233a;--border:#20324b;--ink:#f8fafc;--muted:#9fb0c5;--teal:#14b8a6;--on:#04110f;--bad:#ff8a80;color-scheme:dark}
@@ -14,12 +14,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-u
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
 .mark{font-weight:800;font-size:17px;margin-right:auto}a{color:var(--teal);text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}
 main{flex:1;display:grid;place-items:center;padding:24px 20px}
-section{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+section{width:100%;max-width:410px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
 h1{font-size:20px;margin:0 0 6px}p.sub{margin:0 0 16px;color:var(--muted);font-size:13px}
 label{display:grid;gap:4px;color:var(--muted);font-size:13px;margin-bottom:12px}
 button,input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;width:100%}
 button{cursor:pointer;font-weight:600;width:auto}
 button.p{background:var(--teal);border-color:var(--teal);color:var(--on);width:100%;margin-top:4px}
+button.sec{width:100%;margin-top:8px}
 button:disabled{opacity:.6;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .note{background:var(--surface-2);border-left:4px solid var(--teal);padding:10px 12px;border-radius:6px;margin-top:12px;font-size:13px}
@@ -30,22 +31,29 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <body>
 <header>
 <span class="mark">OmniQR • SafeLane</span>
-<nav><a href="./index.html">Home</a><a href="./activate.html">Activate</a><a href="./alert.html">Alert</a><a href="./login.html">Owner login</a><a href="./dashboard.html">Admin</a><a href="./legal.html">Legal</a></nav>
+<nav><a href="./index.html">Home</a><a href="./activate.html">Activate</a><a href="./alert.html">Alert</a><a href="./login.html">Owner login</a><a href="./dashboard.html">Admin</a></nav>
 <button id="themeBtn" type="button"></button>
 </header>
 <main>
 <section>
-<h1>Admin / Owner Sign In</h1>
-<p class="sub">Sign in to manage tags, pause/resume controls, alerts, and communication mails.</p>
-<form id="loginForm">
-<label>Username or Email
-<input id="email" type="text" placeholder="admin" autocomplete="username" required>
+<h1>Owner Login</h1>
+<p class="sub">Sign in with your registered Email or Tag ID via 6-digit OTP to manage your QR cards.</p>
+
+<form id="otpReqForm">
+<label>Registered Email or Tag ID
+<input id="oInput" type="text" placeholder="you@email.com or OMN-VEH-001" required>
 </label>
-<label>Passcode
-<input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" required>
-</label>
-<button id="submitBtn" class="p" type="submit">Sign in</button>
+<button id="reqOtpBtn" class="p" type="submit">Send OTP</button>
 </form>
+
+<form id="otpVerifyForm" hidden>
+<label>Enter 6-digit OTP
+<input id="oOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required>
+</label>
+<button id="verifyOtpBtn" class="p" type="submit">Verify &amp; Open My Cards</button>
+<button id="backReqBtn" class="sec" type="button">Change Email / Tag</button>
+</form>
+
 <div id="msg" role="status"></div>
 <div class="foot"><a href="./index.html">← Back to SafeLane Home</a></div>
 </section>
@@ -55,8 +63,9 @@ button:disabled{opacity:.6;cursor:not-allowed}
 (()=>{
 "use strict";
 const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
-const KEY="omniqr_backup_admin_token",TTL=30*60e3;
+const OWNER_KEY="omniqr_owner_session";
 const $=id=>document.getElementById(id);
+let otpEmail="";
 
 function theme(t){
   const night=t==="night";
@@ -71,29 +80,53 @@ function note(text,bad){
   $("msg").innerHTML=text?`<div class="note${bad?" e":""}">${String(text).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}</div>`:"";
 }
 
-try{
-  const s=JSON.parse(localStorage.getItem(KEY));
-  if(s&&s.token&&s.exp>Date.now()){location.href="./dashboard.html"}
-}catch(_){localStorage.removeItem(KEY)}
+async function post(payload){
+  const r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  const j=await r.json();
+  if(!r.ok||!j.ok)throw new Error(j.error||j.message||"Request failed.");
+  return j;
+}
 
-$("loginForm").onsubmit=async e=>{
+try{
+  const os=JSON.parse(localStorage.getItem(OWNER_KEY));
+  if(os&&os.token&&os.exp>Date.now())location.href="./owner.html";
+}catch(_){}
+
+$("otpReqForm").onsubmit=async e=>{
   e.preventDefault();
-  $("submitBtn").disabled=true;
-  note("Checking credentials…");
+  const val=$("oInput").value.trim();
+  const isEmail=val.includes("@");
+  $("reqOtpBtn").disabled=true;
+  note("Sending OTP to registered email…");
   try{
-    const r=await fetch(URL_,{
-      method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({action:"admin_login",email:$("email").value.trim(),passcode:$("pass").value})
-    });
-    const j=await r.json();
-    if(!r.ok||!j.ok||!j.token)throw new Error(j.error||"Invalid username or password.");
-    localStorage.setItem(KEY,JSON.stringify({token:j.token,exp:Math.min(Number(j.expiresAt)||Infinity,Date.now()+TTL)}));
-    note("Signed in. Redirecting…");
-    location.href="./dashboard.html";
+    const r=await post({action:"owner_request_otp",email:isEmail?val:"",tag:isEmail?"":val});
+    otpEmail=r.email;
+    $("otpReqForm").hidden=true;
+    $("otpVerifyForm").hidden=false;
+    note(`OTP sent to ${otpEmail}. Valid for 10 minutes.`);
   }catch(err){
-    note(err.message||"Could not reach the backup service.",true);
-    $("submitBtn").disabled=false;
+    note(err.message,true);
+  }finally{$("reqOtpBtn").disabled=false}
+};
+
+$("backReqBtn").onclick=()=>{
+  $("otpVerifyForm").hidden=true;
+  $("otpReqForm").hidden=false;
+  note("");
+};
+
+$("otpVerifyForm").onsubmit=async e=>{
+  e.preventDefault();
+  $("verifyOtpBtn").disabled=true;
+  note("Verifying OTP…");
+  try{
+    const r=await post({action:"owner_verify_otp",email:otpEmail,otp:$("oOtp").value.trim()});
+    localStorage.setItem(OWNER_KEY,JSON.stringify({token:r.token,email:r.email,exp:Number(r.expiresAt)||(Date.now()+864e5)}));
+    note("Verified! Opening your cards…");
+    location.href="./owner.html";
+  }catch(err){
+    note(err.message,true);
+    $("verifyOtpBtn").disabled=false;
   }
 };
 })();
