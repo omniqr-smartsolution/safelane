@@ -104,9 +104,8 @@ $("otpReqForm").onsubmit=async e=>{
     $("otpReqForm").hidden=true;
     $("otpVerifyForm").hidden=false;
     note(`OTP sent to ${otpEmail}. Valid for 10 minutes.`);
-  }catch(err){
-    note(err.message,true);
-  }finally{$("reqOtpBtn").disabled=false}
+  }catch(err){note(err.message,true)}
+  finally{$("reqOtpBtn").disabled=false}
 };
 
 $("backReqBtn").onclick=()=>{
