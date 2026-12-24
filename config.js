@@ -55,7 +55,7 @@
     TAG_ALREADY_ACTIVE: "This tag is already activated. Sign in to manage it.",
     TAG_PAUSED: "Alerts for this tag are currently paused by the owner.",
     TAG_EXPIRED: "This tag's active plan has expired.",
-    NETWORK: "Network issue or timeout. Check your connection and retry.",
+    NETWORK: "Network issue or CORS block. Check deployment access (Anyone) and retry.",
     SERVER: "Something went wrong on our end. Please try again."
   });
 
@@ -169,7 +169,7 @@
     if (!res || typeof res !== "object") {
       return { ok: false, code: "SERVER", error: "SERVER", data: null, message: ERROR_MESSAGES.SERVER };
     }
-    const ok = Boolean(res.ok);
+    const ok = Boolean(res.ok === true || res.success === true);
     const rawCode = res.code || res.error || "";
     const code = typeof rawCode === "string" && rawCode.trim()
       ? rawCode.trim().toUpperCase()
@@ -197,11 +197,12 @@
     }
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? global.setTimeout(() => controller.abort(), 12000) : null;
+    const timeoutId = controller ? global.setTimeout(() => controller.abort(), 20000) : null;
 
     try {
       const response = await global.fetch(API_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(body),
         signal: controller ? controller.signal : undefined
@@ -227,6 +228,8 @@
 
   const EXPORTED_CONFIG = Object.freeze({
     API_URL,
+    submitEndpoint: API_URL,
+    WA_BACKUP_URL: API_URL,
     SESSION_STORAGE_KEY,
     SESSION_TOKEN_KEY,
     SESSION_EMAIL_KEY,
