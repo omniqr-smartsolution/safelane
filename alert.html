@@ -63,12 +63,10 @@
     }
     .preview-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
     .cat-chip {
-      border: 1px solid var(--border); background: var(--card-2); color: #e2e8f0;
-      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--teal); background: var(--teal-soft); color: var(--teal);
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
     }
-    .cat-chip.active {
-      border-color: var(--teal); color: var(--teal); background: var(--teal-soft);
-    }
+    .cat-chip[aria-disabled="true"] { cursor: default; opacity: 0.95; }
     .lock-toast {
       margin-top: 8px; font-size: 11.5px; color: #fcd34d; min-height: 15px; display: none;
     }
@@ -163,7 +161,6 @@
     }
     .privacy-hi { color: var(--muted); margin-top: 4px; font-size: 12px; }
 
-    /* Centered Confirmation Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 8, 16, 0.78);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99;
@@ -218,7 +215,8 @@
       <div class="meta" id="metaDisplay">Checking tag status...</div>
 
       <div class="preview-bar" id="previewBar">
-        <span class="preview-label" id="previewLabel">🔒 Locked Tag:</span>
+        <span class="preview-label">🔒 Registered Category:</span>
+        <span class="cat-chip" id="lockedCatBadge" aria-disabled="true">VEH</span>
       </div>
       <div class="lock-toast" id="lockToast"></div>
     </section>
@@ -275,7 +273,6 @@
     </section>
   </div>
 
-  <!-- Centered Confirmation Modal -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-card">
       <div class="modal-kicker">OMNIQR • ALERT CONFIRMATION</div>
@@ -382,16 +379,14 @@
       }
     };
 
-    const GENERIC_CATEGORY = {
-      kicker: "🔔 SAFETY ALERT",
-      title: "General Safety Alert",
-      hi: "सामान्य सुरक्षा सूचना भेजें।",
-      familyDial112: false,
-      options: [
-        { id: "GENERAL_ALERT", en: "🔔 General safety alert", hi: "सामान्य सुरक्षा अलर्ट", msgEn: "Alert sent privately to tag owner.", msgHi: "अलर्ट गोपनीय रूप से मालिक को भेजा जाएगा।" },
-        { id: "URGENT_HELP", en: "🚨 Urgent assistance needed", hi: "तुरंत सहायता आवश्यक", msgEn: "Tap Remark to describe urgency.", msgHi: "स्थिति लिखने के लिए Remark चुनें।" },
-        { id: "REMARK_OTHER", isRemark: true, en: "✍️ Remark / other", hi: "अन्य जानकारी (टैप करके लिखें)", msgEn: "Short, clear context.", msgHi: "संक्षिप्त विवरण लिखें।" }
-      ]
+    const CATEGORY_NAMES = {
+      VEH: "DriveSafe • Vehicle",
+      KID: "KidGuard • Child Safety",
+      MED: "CareTag • Medical / Elder",
+      GAT: "GateTag • Door / Gate",
+      KEY: "KeyTag • Key Recovery",
+      BAG: "BagTag • Bag Recovery",
+      PET: "PetPulse • Pet Safety"
     };
 
     function normalizeTag(raw) {
@@ -402,16 +397,13 @@
     }
 
     const params = new URLSearchParams(location.search);
-    const isDevPreview = params.get("preview") === "1";
     const scannedTag = normalizeTag(params.get("tag") || params.get("t") || params.get("id"));
-    const scannedCat = scannedTag.split("-")[1] || "VEH";
-
     let tag = scannedTag;
-    let cat = scannedCat;
-    let viewCat = CATEGORIES[scannedCat] ? scannedCat : "VEH";
+    let lockedCat = (scannedTag.split("-")[1] || "VEH").toUpperCase();
 
-    if (cat === "CRD") location.replace(`./card.html?tag=${encodeURIComponent(tag)}`);
-    if (cat === "REV") location.replace(`./review.html?tag=${encodeURIComponent(tag)}`);
+    if (lockedCat === "CRD") location.replace(`./card.html?tag=${encodeURIComponent(tag)}`);
+    if (lockedCat === "REV") location.replace(`./review.html?tag=${encodeURIComponent(tag)}`);
+    if (!CATEGORIES[lockedCat]) lockedCat = "VEH";
 
     let selectedReasonId = "";
     let selectedIsRemark = false;
@@ -428,30 +420,6 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
-
-    const previewBar = document.getElementById("previewBar");
-    document.getElementById("previewLabel").textContent = isDevPreview ? "Preview Mode:" : "🔒 Locked Tag:";
-
-    Object.keys(CATEGORIES).forEach((k) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.dataset.cat = k;
-      btn.className = "cat-chip" + (k === viewCat ? " active" : "");
-      btn.textContent = k;
-      btn.onclick = () => {
-        if (isDevPreview) {
-          tag = `OMN-${k}-001`;
-          cat = k;
-          viewCat = k;
-          renderCategory();
-          loadMeta();
-        } else {
-          viewCat = k;
-          renderCategory();
-        }
-      };
-      previewBar.appendChild(btn);
-    });
 
     function getRoutesForCat(c) {
       if (c === "GAT") {
@@ -483,16 +451,14 @@
     }
 
     function renderCategory() {
-      const cfg = CATEGORIES[viewCat] || GENERIC_CATEGORY;
-      document.querySelectorAll(".cat-chip").forEach((c) => {
-        c.classList.toggle("active", c.dataset.cat === viewCat);
-      });
+      const cfg = CATEGORIES[lockedCat];
+      document.getElementById("lockedCatBadge").textContent = `${lockedCat} • ${CATEGORY_NAMES[lockedCat] || lockedCat}`;
       document.getElementById("tagDisplay").textContent = `Tag ID: ${tag}`;
       document.getElementById("activateLink").href = `./activate.html?tag=${encodeURIComponent(tag)}`;
       document.getElementById("catKicker").textContent = cfg.kicker;
       document.getElementById("secTitle").textContent = cfg.title;
       document.getElementById("secHi").textContent = cfg.hi;
-      document.getElementById("medCareWrap").style.display = viewCat === "MED" ? "block" : "none";
+      document.getElementById("medCareWrap").style.display = lockedCat === "MED" ? "block" : "none";
 
       const listEl = document.getElementById("optionsList");
       listEl.innerHTML = "";
@@ -515,7 +481,7 @@
         listEl.appendChild(b);
       });
 
-      const routes = getRoutesForCat(viewCat);
+      const routes = getRoutesForCat(lockedCat);
       selectedRoute = routes[0].id;
       const routeGrid = document.getElementById("routeGrid");
       routeGrid.innerHTML = "";
@@ -540,9 +506,9 @@
     }
 
     function updateComfort() {
-      const cfg = CATEGORIES[viewCat] || GENERIC_CATEGORY;
+      const cfg = CATEGORIES[lockedCat];
       const opt = cfg.options.find(o => o.id === selectedReasonId) || cfg.options[0];
-      const carePrefix = viewCat === "MED" ? `[Profile: ${careProfile}] ` : "";
+      const carePrefix = lockedCat === "MED" ? `[Profile: ${careProfile}] ` : "";
       document.getElementById("comfortEn").textContent = `💡 ${carePrefix}${opt.msgEn}`;
       document.getElementById("comfortHi").textContent = opt.msgHi;
     }
@@ -622,13 +588,18 @@
         const res = await fetch(`${API_URL}?tag=${encodeURIComponent(tag)}`);
         const data = await res.json();
         if (data && data.found) {
+          const backendCat = String(data.category || "").toUpperCase();
+          if (backendCat && CATEGORIES[backendCat] && backendCat !== lockedCat) {
+            lockedCat = backendCat;
+            renderCategory();
+          }
           document.getElementById("maskDisplay").textContent = data.ownerMasked || "🔒 Protected";
-          document.getElementById("metaDisplay").textContent = `Route: ${data.defaultRoute || "OWNER"} • Status: ${data.status || "ACTIVE"}`;
+          document.getElementById("metaDisplay").textContent = `Registered Category: ${lockedCat} • Route: ${data.defaultRoute || "OWNER"} • Status: ${data.status || "ACTIVE"}`;
         } else {
-          document.getElementById("metaDisplay").textContent = "Tag not activated yet / टैग अभी सक्रिय नहीं है।";
+          document.getElementById("metaDisplay").textContent = `Registered Category: ${lockedCat} • Tag not activated yet / टैग अभी सक्रिय नहीं है।`;
         }
       } catch (_) {
-        document.getElementById("metaDisplay").textContent = "Privacy Protected • Ready";
+        document.getElementById("metaDisplay").textContent = `Registered Category: ${lockedCat} • Privacy Protected • Ready`;
       }
     }
 
@@ -643,8 +614,6 @@
 
     document.getElementById("sendBtn").addEventListener("click", async () => {
       const btn = document.getElementById("sendBtn");
-      const finalTag = isDevPreview ? tag : scannedTag;
-      const finalCat = isDevPreview ? cat : scannedCat;
       const finalNote = selectedIsRemark ? noteEl.value.trim().split(/\s+/).filter(Boolean).slice(0, 25).join(" ") : "";
       const sendLocation = shareLocCheckbox.checked;
 
@@ -659,21 +628,21 @@
         const data = await postApi({
           action: "alert",
           requestId: `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          tag: finalTag,
-          category: finalCat,
+          tag: tag,
+          category: lockedCat,
           reasonId: selectedReasonId,
           targetRoute: selectedRoute,
-          careProfile: finalCat === "MED" ? careProfile : "",
+          careProfile: lockedCat === "MED" ? careProfile : "",
           note: finalNote,
           gpsUrl: sendLocation ? gpsMeta.gpsUrl : "",
           locSource: sendLocation ? gpsMeta.locSource : "unchecked_no_gps",
-          clientInfo: "alert_ui_wa_backup"
+          clientInfo: "alert_ui_wa_backup_locked"
         });
         if (data.ok || data.error === "RATE_LIMITED_10M") {
           localStorage.setItem(lockKey(), String(Date.now() + LOCK_MS));
           syncLockUi();
           document.getElementById("modalHiText").textContent =
-            `Tag ${finalTag} का अलर्ट दर्ज हो गया है। आपकी पहचान गुप्त रखी गई है — मदद करने के लिए धन्यवाद।`;
+            `Tag ${tag} (${lockedCat}) का अलर्ट दर्ज हो गया है। आपकी पहचान गुप्त रखी गई है — मदद करने के लिए धन्यवाद।`;
           document.getElementById("confirmModal").classList.add("open");
         } else {
           alert(`Alert status: ${data.error || data.status || "FAILED"}`);
@@ -686,15 +655,13 @@
     });
 
     document.getElementById("abuseBtn").addEventListener("click", async () => {
-      const finalTag = isDevPreview ? tag : scannedTag;
-      const finalCat = isDevPreview ? cat : scannedCat;
       await postApi({
         action: "report_abuse",
         requestId: `req_${Date.now()}`,
-        tag: finalTag,
-        category: finalCat,
+        tag: tag,
+        category: lockedCat,
         details: "Reported false/prank scan",
-        clientInfo: "alert_ui_wa_backup"
+        clientInfo: "alert_ui_wa_backup_locked"
       });
       alert("Reported to Rejection_Logs / फ़र्ज़ी स्कैन दर्ज कर दिया गया है।");
     });
