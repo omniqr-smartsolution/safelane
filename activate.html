@@ -507,34 +507,80 @@
 
       function showTagState(state, msg) {
         tagResultBar.hidden = false; tagChip.className = "chip";
-        if (state === "available") { tagChip.classList.add("chip--available"); tagChip.textContent = "Available"; tagAvailable = true; toStep2Btn.disabled = false; setTrustHint("ready"); }
-        else if (state === "taken") { tagChip.classList.add("chip--taken"); tagChip.textContent = "Already claimed"; tagAvailable = false; toStep2Btn.disabled = true; setTrustHint("default"); }
-        else { tagChip.classList.add("chip--notfound"); tagChip.textContent = "Check error"; tagAvailable = false; toStep2Btn.disabled = true; setTrustHint("invalid"); }
+        if (state === "available") {
+          tagChip.classList.add("chip--available");
+          tagChip.textContent = "Available";
+          tagAvailable = true;
+          toStep2Btn.disabled = false;
+          setTrustHint("ready");
+        } else if (state === "taken") {
+          tagChip.classList.add("chip--taken");
+          tagChip.textContent = "Already claimed";
+          tagAvailable = false;
+          toStep2Btn.disabled = true;
+          setTrustHint("default");
+        } else {
+          tagChip.classList.add("chip--notfound");
+          tagChip.textContent = "Not available";
+          tagAvailable = false;
+          toStep2Btn.disabled = true;
+          setTrustHint("invalid");
+        }
         tagResultText.textContent = msg || "";
       }
 
       async function runCheckTag() {
         var normalized = normalizeTag(tagInput.value);
-        tagInput.value = normalized; tagError.textContent = ""; step1RetryBox.hidden = true; tagResultBar.hidden = true; toStep2Btn.disabled = true;
-        if (!/^OMN-[A-Z]{3}-\d{3,}$/.test(normalized)) { tagError.textContent = "Enter a valid OmniQR tag (e.g., OMN-VEH-001)."; setTrustHint("invalid"); return; }
+        tagInput.value = normalized;
+        tagError.textContent = "";
+        step1RetryBox.hidden = true;
+        tagResultBar.hidden = true;
+        toStep2Btn.disabled = true;
+        tagAvailable = false;
+        checkedTag = "";
+
+        if (!/^OMN-[A-Z]{3}-\d{3}$/.test(normalized) || !CATEGORY_META[detectCategory(normalized)]) {
+          tagError.textContent = "Enter a valid OmniQR tag (e.g., OMN-VEH-001).";
+          setTrustHint("invalid");
+          return;
+        }
         renderCategory(normalized);
         checkTagBtn.disabled = true;
         try {
           var res = await fetch(API_URL + "?tag=" + encodeURIComponent(normalized));
           var data = await res.json();
           checkedTag = normalized;
-          var st = String((data && data.status) || "").toUpperCase();
-          if (data && data.found && (st === "ACTIVE" || st === "LOCKED" || st === "PAUSED")) {
-            showTagState("taken", "This tag is already claimed. Sign in to manage it.");
-          } else {
+          var st = String((data && data.status) || "").trim().toUpperCase();
+          var isAvailable = Boolean(data && data.ok && (data.available === true || st === "AVAILABLE"));
+
+          if (isAvailable) {
             showTagState("available", "Ready for Founding 1-Year Free activation.");
+          } else if (st === "ACTIVE" || st === "LOCKED" || st === "PAUSED" || st === "INACTIVE") {
+            showTagState("taken", "This tag is " + st + " and cannot be claimed again. Sign in to manage it.");
+          } else if (st === "UNSOLD" || st === "BLANK" || st === "NOT_ISSUED" || data.found === false) {
+            showTagState("notfound", "This tag is not marked AVAILABLE in the sheet (" + (st || "NOT_ISSUED") + ").");
+          } else {
+            showTagState("notfound", (data && (data.message || data.error)) || "Tag is not available for activation.");
           }
         } catch (e) {
           step1RetryText.textContent = "Network issue. Check connection and tap Retry.";
           step1RetryBox.hidden = false;
           setTrustHint("default");
-        } finally { checkTagBtn.disabled = false; }
+        } finally {
+          checkTagBtn.disabled = false;
+        }
       }
+
+      tagInput.addEventListener("input", function () {
+        var pos = tagInput.selectionStart;
+        var upper = tagInput.value.toUpperCase();
+        if (tagInput.value !== upper) {
+          tagInput.value = upper;
+          if (typeof pos === "number") tagInput.setSelectionRange(pos, pos);
+        }
+        tagAvailable = false;
+        toStep2Btn.disabled = true;
+      });
 
       checkForm.addEventListener("submit", function (e) { e.preventDefault(); runCheckTag(); });
       step1RetryBtn.addEventListener("click", runCheckTag);
@@ -544,18 +590,26 @@
       async function runClaimTag() {
         nameError.textContent = phoneError.textContent = familyNameError.textContent = familyPhoneError.textContent = emailError.textContent = labelError.textContent = consentError.textContent = "";
         step2RetryBox.hidden = true;
-        var name = ownerName.value.trim();
+
+        var normalized = normalizeTag(checkedTag || tagInput.value);
+        if (!tagAvailable || !normalized) {
+          step2RetryText.textContent = "Please verify an AVAILABLE tag in Step 1 first.";
+          step2RetryBox.hidden = false;
+          return;
+        }
+
+        var name = ownerName.value.trim().toUpperCase();
         var phone = digits10(ownerPhone.value);
-        var famName = familyName.value.trim();
+        var famName = familyName.value.trim().toUpperCase();
         var famPhone = digits10(familyPhone.value);
         var email = ownerEmail.value.trim().toLowerCase();
-        var label = itemLabel.value.trim();
+        var label = itemLabel.value.trim().toUpperCase();
         var ok = true;
 
         if (!name) { nameError.textContent = "Enter owner full name."; ok = false; }
         if (phone.length !== 10) { phoneError.textContent = "Enter a valid 10-digit owner mobile."; ok = false; }
-        if (!famName) { familyNameError.textContent = "Enter Parents / Family contact name."; ok = false; }
-        if (famPhone.length !== 10) { familyPhoneError.textContent = "Enter a valid 10-digit family mobile."; ok = false; }
+        if (!famName && activeCat !== "CRD" && activeCat !== "REV") { familyNameError.textContent = "Enter Parents / Family contact name."; ok = false; }
+        if (famPhone.length !== 10 && activeCat !== "CRD" && activeCat !== "REV") { familyPhoneError.textContent = "Enter a valid 10-digit family mobile."; ok = false; }
         if (phone.length === 10 && famPhone.length === 10 && phone === famPhone) {
           familyPhoneError.textContent = "Use a different Parents / Family number for backup relay.";
           ok = false;
@@ -569,47 +623,57 @@
         var payload = {
           action: "activate",
           requestId: makeRequestId(),
-          tag: checkedTag,
+          tag: normalized,
           category: activeCat,
           owner: name,
           phone: phone,
           familyName: famName,
           familyPhone: famPhone,
-          defaultRoute: "BOTH",
           email: email,
           assetLabel: label,
-          consent: true
+          defaultRoute: "BOTH",
+          clientInfo: "activate_ui"
         };
+
         try {
-          var res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-          var data = {};
-          try { data = await res.json(); } catch (_) { data = { ok: true }; }
-          if (data && (data.code === "ALREADY_ACTIVE" || data.code === "TAG_TAKEN")) {
-            setStep(1); showTagState("taken", "This tag is already claimed."); return;
+          var res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          var data = await res.json();
+          if (!res.ok || !data || data.ok !== true) {
+            var code = String((data && (data.code || data.error)) || "ACTIVATION_FAILED");
+            var msg = (data && data.message) || "Tag could not be activated. Only AVAILABLE tags are accepted.";
+            if (code === "TAG_ALREADY_ACTIVE" || code === "TAG_NOT_AVAILABLE" || code === "TAG_STATUS_BLANK" || code === "TAG_NOT_ISSUED") {
+              tagAvailable = false;
+              setStep(1);
+              showTagState(code === "TAG_ALREADY_ACTIVE" ? "taken" : "notfound", msg);
+              return;
+            }
+            step2RetryText.textContent = msg;
+            step2RetryBox.hidden = false;
+            return;
           }
-          try { sessionStorage.setItem("omniqr_pending_email", email); } catch (e) {}
-          var page = activeCat === "CRD" ? "card.html" : (activeCat === "REV" ? "review.html" : "alert.html");
-          previewTagBtn.href = "./" + page + "?tag=" + encodeURIComponent(checkedTag) + "&target=BOTH";
-          doneSummary.textContent = "Tag " + checkedTag + " (" + (CATEGORY_LABELS[activeCat] || "Vehicle Safety") + ") is linked to " + email + " with Owner + Family backup.";
-          try { goDashboardBtn.hidden = !(localStorage.getItem(TOKEN_KEY) || "").trim(); } catch (e) {}
+
+          doneSummary.textContent = normalized + " is now ACTIVE for " + name + " (" + label + ").";
+          previewTagBtn.href = "./alert.html?tag=" + encodeURIComponent(normalized) + "&target=BOTH";
+          try { localStorage.setItem(TOKEN_KEY + "_last_tag", normalized); } catch (e) {}
           setStep(3);
         } catch (e) {
-          step2RetryText.textContent = "Could not complete right now. Tap Retry.";
+          step2RetryText.textContent = "Network issue while activating. Tap Retry.";
           step2RetryBox.hidden = false;
-        } finally { claimSubmitBtn.disabled = false; }
+        } finally {
+          claimSubmitBtn.disabled = false;
+        }
       }
 
       claimForm.addEventListener("submit", function (e) { e.preventDefault(); runClaimTag(); });
       step2RetryBtn.addEventListener("click", runClaimTag);
       goLoginBtn.addEventListener("click", function () {
-        try { sessionStorage.setItem("omniqr_pending_email", ownerEmail.value.trim().toLowerCase()); } catch (e) {}
-        location.href = "./login.html";
+        var t = encodeURIComponent(checkedTag || tagInput.value || "");
+        window.location.href = t ? "./login.html?tag=" + t : "./login.html";
       });
-
-      try {
-        var initialTag = normalizeTag(new URLSearchParams(location.search).get("tag") || "");
-        if (initialTag) { tagInput.value = initialTag; renderCategory(initialTag); }
-      } catch (e) {}
     })();
   </script>
 </body>
