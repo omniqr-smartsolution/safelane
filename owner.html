@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
-<title>My QR Cards • OmniQR SafeLane</title>
+<title>My QR Cards • OmniQR Live</title>
 <style>
 :root{--bg:#f6f3ec;--surface:#fffdf9;--surface-2:#efeae0;--border:#ddd6c9;--ink:#0f1e2e;--muted:#516273;--teal:#0f766e;--on:#fff;--bad:#b42318;--warn:#b45309;color-scheme:light}
 [data-theme=night]{--bg:#070f1a;--surface:#0e1b2d;--surface-2:#13233a;--border:#20324b;--ink:#f8fafc;--muted:#9fb0c5;--teal:#14b8a6;--on:#04110f;--bad:#ff8a80;--warn:#fcd34d;color-scheme:dark}
@@ -15,38 +15,54 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;alig
 .mark{font-weight:800;font-size:17px;margin-right:auto}a{color:var(--teal);text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}
 main{max-width:980px;margin:auto;padding:20px}
 h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
-.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:20px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.plan-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12.5px}
+.plan-pill{padding:2px 8px;border-radius:99px;font-weight:700;font-size:11px;background:var(--surface-2);color:var(--muted)}
+.plan-pill.pro{background:var(--teal);color:var(--on)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:20px}
 section,.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .badge{padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--surface-2)}
-.badge.ACTIVE{color:var(--teal)}.badge.PAUSED{color:var(--warn)}
+.badge.ACTIVE{color:var(--teal)}.badge.INACTIVE,.badge.PAUSED{color:var(--warn)}.badge.LOCKED{color:var(--bad)}
+.qr-box{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0}
+.qr-box img{width:92px;height:92px;background:#fff;padding:4px;border-radius:8px;flex:0 0 auto}
 button,input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px}
-button{cursor:pointer;font-weight:600}button.p{background:var(--teal);border-color:var(--teal);color:var(--on)}
+button{cursor:pointer;font-weight:600}button.p{background:var(--teal);border-color:var(--teal);color:var(--on)}button:disabled{opacity:.6;cursor:not-allowed}
 label{display:grid;gap:3px;font-size:12px;color:var(--muted);margin:8px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .note{background:var(--surface-2);border-left:4px solid var(--teal);padding:10px 12px;border-radius:6px;margin-bottom:12px}.note.e{border-color:var(--bad);color:var(--bad)}
+.health-line{font-size:12px;color:var(--teal);margin-top:6px;min-height:16px}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}th{color:var(--muted)}
+.recall{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+@media print{header,#msg,.plan-strip,section,.row button,.row a,label,.recall{display:none!important}.card{break-inside:avoid;border:1px solid #000}}
 </style>
 </head>
 <body>
 <header>
-<span class="mark">OmniQR • SafeLane</span>
+<span class="mark">OmniQR Live • Smart Solutions</span>
 <nav><a href="./index.html">Home</a><a href="./activate.html">Activate</a><a href="./alert.html">Alert</a><a href="./owner.html">My cards</a></nav>
 <button id="themeBtn" type="button"></button>
 <button id="outBtn" type="button">Sign out</button>
 </header>
 <main>
 <h1>My QR Cards</h1>
-<p class="sub">Signed in as <b id="ownerEmail"></b> — you can only view and control your own registered tags.</p>
-<div id="msg" role="status"></div>
+<p class="sub">Signed in as <b id="ownerEmail"></b> — manage your cards, run a quick health check, or request a fresh sticker.</p>
 
+<div class="plan-strip">
+  <div><span class="plan-pill">BASIC</span> Email Alerts • No WhatsApp • Active/Inactive Toggle</div>
+  <div><span class="plan-pill pro">PRO</span> WhatsApp Alerts (Rollout) • Family Backup • Reprint Priority</div>
+</div>
+
+<div id="msg" role="status"></div>
 <div class="cards" id="cards"></div>
 
 <section>
 <div class="row" style="justify-content:space-between;margin:0 0 10px">
-<h2 style="margin:0">My Alert History</h2>
+<h2 style="margin:0">Recent Alert Logs (Last 5)</h2>
+<div class="row" style="margin:0">
+<button id="moreLogsBtn" type="button" hidden>Load older logs</button>
 <button id="refreshBtn" type="button">↻ Refresh</button>
+</div>
 </div>
 <div class="scroll">
 <table>
@@ -55,6 +71,8 @@ label{display:grid;gap:3px;font-size:12px;color:var(--muted);margin:8px 0}
 </table>
 </div>
 </section>
+
+<p class="recall">Need a fresh weatherproof sticker or want to upgrade to <b>Pro</b>? Contact <b>OmniQR Live • Smart Solutions</b> anytime from your card below.</p>
 </main>
 
 <script src="./config.js" onerror="this.remove()"></script>
@@ -63,8 +81,12 @@ label{display:grid;gap:3px;font-size:12px;color:var(--muted);margin:8px 0}
 "use strict";
 const URL_="https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec";
 const OWNER_KEY="omniqr_owner_session";
+const SUPPORT_EMAIL="omniqrsolution@gmail.com";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const alertUrl=tag=>new URL(`./alert.html?tag=${encodeURIComponent(tag)}&target=BOTH`,location.href).href;
+const qrImgUrl=text=>`https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&data=${encodeURIComponent(text)}`;
+let expandedLogs=false;
 
 function theme(t){
   const night=t==="night";
@@ -92,21 +114,49 @@ async function api(action,data={}){
   return j;
 }
 
+async function loadLogs(includeAll=false){
+  expandedLogs=includeAll;
+  const lRes=await api("owner_my_logs",{includeAll});
+  const logs=lRes.logs||[];
+  $("moreLogsBtn").hidden=!lRes.hasMore;
+  $("logsBody").innerHTML=logs.length
+    ?logs.map(l=>`<tr><td style="white-space:nowrap">${esc(l.timestamp)}</td><td><b>${esc(l.tag)}</b></td><td>${esc(l.type)}</td><td>${esc(l.message)}</td></tr>`).join("")
+    :`<tr><td colspan="4" style="color:var(--muted)">No alerts recorded yet.</td></tr>`;
+}
+
 async function load(){
   note("Syncing your cards…");
   try{
-    const [tRes,lRes]=await Promise.all([api("owner_my_tags"),api("owner_my_logs")]);
+    const [tRes]=await Promise.all([api("owner_my_tags"),loadLogs(expandedLogs)]);
     const tags=tRes.tags||[];
-    const logs=lRes.logs||[];
 
     $("cards").innerHTML=tags.length?tags.map(t=>{
-      const isPaused=String(t.status).toUpperCase()==="PAUSED";
+      const statusUpper=String(t.status||"").toUpperCase();
+      const isLocked=statusUpper==="LOCKED";
+      const isInactive=statusUpper==="INACTIVE"||statusUpper==="PAUSED";
+      const badgeLabel=isInactive?"INACTIVE":statusUpper;
+      const aUrl=alertUrl(t.tag);
+      const toggleBtn=isLocked
+        ?`<button type="button" disabled title="Locked by Admin">Locked by Admin</button>`
+        :`<button type="button" onclick="toggleStatus('${esc(t.tag)}','${isInactive?"ACTIVE":"INACTIVE"}')">${isInactive?"Enable Card":"Disable Card"}</button>`;
+      const reprintHref=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Reprint / Pro Upgrade Request • "+t.tag)}&body=${encodeURIComponent("Hello OmniQR Live Team,\n\nI would like to request a fresh sticker reprint or Pro upgrade for my tag: "+t.tag+"\nRegistered Email: "+(session?session.email:"")+"\n\nThank you.")}`;
+
       return `<div class="card">
         <div class="card-head">
           <div><b>${esc(t.tag)}</b><div style="font-size:12px;color:var(--muted)">Category: ${esc(t.category)}</div></div>
-          <span class="badge ${esc(t.status)}">${esc(t.status)}</span>
+          <span class="badge ${esc(badgeLabel)}">${esc(badgeLabel)}</span>
         </div>
-        <div style="font-size:12px;color:var(--muted)">Owner: ${esc(t.ownerPhone||"-")} | Family: ${esc(t.familyPhone||"-")}</div>
+        <div class="qr-box">
+          <img src="${qrImgUrl(aUrl)}" alt="Alert QR ${esc(t.tag)}">
+          <div style="font-size:12px">
+            <b>Alert QR (Public Scan)</b>
+            <div style="color:var(--muted);margin:3px 0">Safe view for verification. Use verified stickers for outdoor durability.</div>
+            <div class="row" style="margin-top:6px">
+              <button type="button" onclick="copyAlertLink('${esc(t.tag)}')">Copy Link</button>
+              <a href="${reprintHref}" style="font-weight:700;padding:6px 4px">Request Reprint</a>
+            </div>
+          </div>
+        </div>
         <label>Item / Vehicle Label
           <input id="lbl_${esc(t.tag)}" value="${esc(t.label)}" maxlength="60">
         </label>
@@ -117,16 +167,35 @@ async function load(){
         </label>
         <div class="row">
           <button class="p" onclick="saveTag('${esc(t.tag)}')">Save</button>
-          <button onclick="togglePause('${esc(t.tag)}','${isPaused?"ACTIVE":"PAUSED"}')">${isPaused?"Resume Card":"Pause Card"}</button>
-          <a href="./alert.html?tag=${encodeURIComponent(t.tag)}" style="font-size:12px;margin-left:auto">Alert page →</a>
+          ${toggleBtn}
+          <button type="button" onclick="testHealth('${esc(t.tag)}')">Test Check</button>
         </div>
+        <div class="health-line" id="hc_${esc(t.tag)}"></div>
       </div>`;
     }).join(""):`<section>No QR tags are linked to this email yet.</section>`;
-
-    $("logsBody").innerHTML=logs.length?logs.map(l=>`<tr><td style="white-space:nowrap">${esc(l.timestamp)}</td><td><b>${esc(l.tag)}</b></td><td>${esc(l.type)}</td><td>${esc(l.message)}</td></tr>`).join(""):`<tr><td colspan="4" style="color:var(--muted)">No alerts recorded yet.</td></tr>`;
     note("");
   }catch(e){note(e.message,true)}
 }
+
+window.testHealth=async tag=>{
+  const el=$(`hc_${tag}`);
+  if(el)el.textContent="Checking live tag status…";
+  try{
+    const r=await fetch(`${URL_}?tag=${encodeURIComponent(tag)}`);
+    const j=await r.json();
+    if(j.ok&&j.status==="ACTIVE"){
+      if(el)el.textContent=`✅ Live & healthy (Route: ${j.defaultRoute||"BOTH"} • Masked: ${j.ownerMasked||"OK"})`;
+    }else{
+      if(el)el.textContent=`⚠️ Status: ${j.status||j.code||"INACTIVE"} — alerts are currently inactive.`;
+    }
+  }catch(_){
+    if(el)el.textContent="Could not reach server. Try again.";
+  }
+};
+
+window.copyAlertLink=tag=>{
+  navigator.clipboard.writeText(alertUrl(tag)).then(()=>note(`Copied Alert QR link for ${tag}.`),()=>note("Copy failed.",true));
+};
 
 window.saveTag=async tag=>{
   try{
@@ -135,14 +204,17 @@ window.saveTag=async tag=>{
   }catch(e){note(e.message,true)}
 };
 
-window.togglePause=async(tag,nextStatus)=>{
+window.toggleStatus=async(tag,nextStatus)=>{
   try{
     await api("owner_update_tag",{tag,status:nextStatus});
     note(`${tag} set to ${nextStatus}.`);load();
   }catch(e){note(e.message,true)}
 };
 
-$("refreshBtn").onclick=load;
+$("moreLogsBtn").onclick=async()=>{
+  try{note("Loading older logs…");await loadLogs(true);note("");}catch(e){note(e.message,true)}
+};
+$("refreshBtn").onclick=()=>loadLogs(expandedLogs);
 $("outBtn").onclick=()=>{localStorage.removeItem(OWNER_KEY);location.href="./login.html"};
 load();
 })();
