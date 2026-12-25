@@ -1,37 +1,374 @@
-<section class="card" id="dualQrStudio">
-  <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <div>
-      <h2 style="margin:0">Dual-QR Studio • Branded Dispatch</h2>
-      <div class="muted" style="font-size:12px">OmniQR Live • Smart Solutions — Download Activation &amp; Alert QR with Tag ID and safety badge</div>
-    </div>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <input id="qrTagInput" placeholder="OMN-VEH-001" maxlength="12" style="width:150px">
-      <button type="button" class="p" id="genDualQrBtn">Generate</button>
-      <button type="button" id="dlActQrBtn">Download Activation PNG</button>
-      <button type="button" class="p" id="dlAlertQrBtn">Download Alert PNG</button>
-      <button type="button" id="printDispatchBtn">Print Dispatch Slip</button>
-    </div>
-  </div>
-  <div class="grid2" style="margin-top:12px;gap:12px">
-    <div class="card" style="padding:12px;text-align:center">
-      <div style="font-weight:700">1. Activation QR (One-Time Setup)</div>
-      <canvas id="actQrCanvas" width="420" height="540" style="max-width:100%;border-radius:10px;margin-top:8px"></canvas>
-    </div>
-    <div class="card" style="padding:12px;text-align:center">
-      <div style="font-weight:700">2. Alert QR (Public Scan)</div>
-      <canvas id="alertQrCanvas" width="420" height="540" style="max-width:100%;border-radius:10px;margin-top:8px"></canvas>
-    </div>
-  </div>
-</section>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
+<title>Admin Dashboard • OmniQR Live</title>
+<style>
+:root{
+  --bg:#f6f3ec;--surface:#fffdf9;--surface-2:#efeae0;--border:#ddd6c9;
+  --ink:#0f1e2e;--muted:#516273;--teal:#0f766e;--on:#fff;
+  --bad:#b42318;--warn:#b45309;color-scheme:light
+}
+[data-theme=night]{
+  --bg:#070f1a;--surface:#0e1b2d;--surface-2:#13233a;--border:#20324b;
+  --ink:#f8fafc;--muted:#9fb0c5;--teal:#14b8a6;--on:#04110f;
+  --bad:#ff8a80;--warn:#fcd34d;color-scheme:dark
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
+.mark{font-weight:800;font-size:16px;margin-right:auto}
+nav{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+a{color:var(--teal);text-decoration:none}
+main{max-width:1180px;margin:auto;padding:16px}
+.login-wrap{max-width:400px;margin:48px auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub,.muted{color:var(--muted);font-size:12.5px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.kpi,.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .val{font-size:24px;font-weight:800;margin-top:4px;color:var(--teal)}
+.card{margin-bottom:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:grid;gap:4px;font-size:12px;color:var(--muted);margin:8px 0}
+input,select,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;min-height:38px}
+button{cursor:pointer;font-weight:600}
+button.p{background:var(--teal);border-color:var(--teal);color:var(--on)}
+button.d{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.6;cursor:not-allowed}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{color:var(--muted);font-weight:700;background:var(--surface-2)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--surface-2)}
+.badge.ACTIVE{color:var(--teal)}.badge.INACTIVE,.badge.PAUSED{color:var(--warn)}.badge.LOCKED{color:var(--bad)}
+.note{background:var(--surface-2);border-left:4px solid var(--teal);padding:9px 12px;border-radius:6px;margin:10px 0;font-size:13px}
+.note.e{border-color:var(--bad);color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tab.active{background:var(--teal);border-color:var(--teal);color:var(--on)}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.qr-card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.qr-card canvas{width:100%;max-width:340px;height:auto;border-radius:10px;margin-top:8px}
+@media (max-width:600px){
+  header{padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+  main{padding:12px}
+  .row button,.row input,.row select{flex:1 1 auto}
+}
+@media print{
+  header,#msg,#loginView,.tabs,#ownersSection,#logsSection,#dualQrControls,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.qr-card{border:none;padding:0;margin:0}
+  .qr-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .qr-card canvas{max-width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="mark">OmniQR Live • Smart Solutions</span>
+  <nav>
+    <a href="./index.html">Home</a>
+    <a href="./activate.html">Activate</a>
+    <a href="./alert.html">Alert</a>
+    <a href="./owner.html">Owner</a>
+    <a href="./dashboard.html">Admin</a>
+  </nav>
+  <button id="themeBtn" type="button"></button>
+  <button id="outBtn" type="button" hidden>Sign out</button>
+</header>
 
+<main>
+  <div id="msg" role="status"></div>
+
+  <!-- Admin Login View -->
+  <section id="loginView" class="login-wrap">
+    <h1>Admin Dashboard Sign In</h1>
+    <p class="sub">Manage tags, packages, alert logs, and branded Dual-QR dispatch.</p>
+    <form id="loginForm" style="margin-top:14px">
+      <label>Admin Username / Email
+        <input id="loginUser" type="text" autocomplete="username" placeholder="admin" required>
+      </label>
+      <label>Passcode
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter passcode" required>
+      </label>
+      <button class="p" type="submit" style="width:100%;margin-top:8px">Sign In</button>
+    </form>
+  </section>
+
+  <!-- Authenticated Dashboard View -->
+  <div id="dashView" hidden>
+    <div class="toolbar">
+      <div>
+        <h1>SafeLane Admin Control Center</h1>
+        <p class="sub">Signed in as <b id="adminUserLabel"></b> • Session auto-expires in 30 min</p>
+      </div>
+      <div class="row">
+        <button id="refreshAllBtn" type="button">↻ Refresh</button>
+        <button id="pruneBtn" type="button">Prune Sessions</button>
+        <button id="csvBtn" type="button">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="muted">Active Tags</div><div class="val" id="kpiActive">–</div></div>
+      <div class="kpi"><div class="muted">Total Tags</div><div class="val" id="kpiTotal">–</div></div>
+      <div class="kpi"><div class="muted">Alert Logs</div><div class="val" id="kpiAlerts">–</div></div>
+      <div class="kpi"><div class="muted">Available Stock</div><div class="val" id="kpiAvail">–</div></div>
+    </div>
+
+    <div class="tabs no-print">
+      <button type="button" class="tab active" data-tab="owners">Owners &amp; Tags</button>
+      <button type="button" class="tab" data-tab="dualqr">Dual-QR Studio</button>
+      <button type="button" class="tab" data-tab="logs">Alert Logs</button>
+    </div>
+
+    <!-- Owners & Packages Table -->
+    <section class="card" id="ownersSection">
+      <div class="toolbar">
+        <h2 style="margin:0">Owners &amp; Packages</h2>
+        <div class="row">
+          <input id="searchInput" type="search" placeholder="Search tag, name, label…">
+          <select id="catFilter">
+            <option value="">All Categories</option>
+            <option value="VEH">VEH</option><option value="KID">KID</option><option value="MED">MED</option>
+            <option value="GAT">GAT</option><option value="KEY">KEY</option><option value="BAG">BAG</option>
+            <option value="PET">PET</option><option value="CRD">CRD</option><option value="REV">REV</option>
+          </select>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Tag</th><th>Owner / Item</th><th>Route</th><th>Status</th><th>Updated</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="ownersBody"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Branded Dual-QR Studio (Inside Dashboard, Auth-Gated) -->
+    <section class="card" id="dualQrStudio" hidden>
+      <div class="toolbar" id="dualQrControls">
+        <div>
+          <h2 style="margin:0">Dual-QR Studio • Branded Dispatch</h2>
+          <div class="muted">Download or print Activation + Alert QR with OmniQR Live branding</div>
+        </div>
+        <div class="row">
+          <input id="qrTagInput" placeholder="OMN-VEH-001" maxlength="12" style="width:140px">
+          <button type="button" class="p" id="genDualQrBtn">Generate</button>
+          <button type="button" id="dlActQrBtn">Activation PNG</button>
+          <button type="button" class="p" id="dlAlertQrBtn">Alert PNG</button>
+          <button type="button" id="printDispatchBtn">Print Slip</button>
+        </div>
+      </div>
+      <div class="qr-grid">
+        <div class="qr-card">
+          <div style="font-weight:700">1. Activation QR (One-Time Setup)</div>
+          <canvas id="actQrCanvas" width="420" height="540"></canvas>
+        </div>
+        <div class="qr-card">
+          <div style="font-weight:700">2. Alert QR (Public Scan)</div>
+          <canvas id="alertQrCanvas" width="420" height="540"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alert Logs Section -->
+    <section class="card" id="logsSection" hidden>
+      <div class="toolbar">
+        <h2 style="margin:0">Recent Alert Logs</h2>
+        <div class="row">
+          <input id="logTagFilter" placeholder="Filter by tag (optional)">
+          <button type="button" id="loadLogsBtn">Filter</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Time (IST)</th><th>Tag</th><th>Type</th><th>Details</th></tr></thead>
+          <tbody id="logsBody"><tr><td colspan="4" class="muted">Click Alert Logs tab to load.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="./config.js" onerror="this.remove()"></script>
 <script>
 (()=>{
 "use strict";
+const URL_=(window.OMNIQR_EXEC_URL||"https://script.google.com/macros/s/AKfycbzMoVlXbPyXbSandjMU_jct_cW60er40MN9-IjYJqgG-8B64rEIA20bJn7RbanpawYX/exec");
+const TOKEN_KEY="omniqr_backup_admin_token";
 const BRAND_TITLE="OmniQR Live • Smart Solutions";
 const BRAND_SUB="SafeLane QR • Privacy-First Safety Shield";
 const BASE_PAGES=new URL("./",location.href).href;
 const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
+let token=localStorage.getItem(TOKEN_KEY)||"";
+let allOwners=[];
+
+function theme(t){
+  const night=t==="night";
+  document.documentElement.dataset.theme=night?"night":"day";
+  $("themeColorMeta").content=night?"#070f1a":"#f6f3ec";
+  $("themeBtn").textContent=night?"Day":"Night";
+}
+theme(localStorage.getItem("omniqr_theme"));
+$("themeBtn").onclick=()=>{
+  const next=document.documentElement.dataset.theme==="night"?"day":"night";
+  localStorage.setItem("omniqr_theme",next);theme(next);
+};
+
+function note(text,bad){
+  $("msg").innerHTML=text?`<div class="note${bad?" e":""}">${esc(text)}</div>`:"";
+}
+
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  $("ownersSection").hidden=name!=="owners";
+  $("dualQrStudio").hidden=name!=="dualqr";
+  $("logsSection").hidden=name!=="logs";
+  if(name==="dualqr")refreshDualQr();
+  if(name==="logs")loadLogs();
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+async function api(action,data={}){
+  const r=await fetch(URL_,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action,token,...data})
+  });
+  const j=await r.json();
+  if(j.code===401&&action!=="admin_login"){
+    logout();
+    throw new Error("Admin session expired. Please sign in again.");
+  }
+  if(!r.ok||!j.ok)throw new Error(j.error||j.message||"Request failed.");
+  return j;
+}
+
+function setAuthed(on){
+  $("loginView").hidden=on;
+  $("dashView").hidden=!on;
+  $("outBtn").hidden=!on;
+}
+function logout(){
+  localStorage.removeItem(TOKEN_KEY);
+  token="";
+  setAuthed(false);
+}
+$("outBtn").onclick=()=>{logout();note("Signed out.");};
+
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  note("Signing in…");
+  try{
+    const res=await api("admin_login",{email:$("loginUser").value.trim(),passcode:$("loginPass").value});
+    token=res.token;
+    localStorage.setItem(TOKEN_KEY,token);
+    $("adminUserLabel").textContent=$("loginUser").value.trim();
+    setAuthed(true);
+    note("");
+    loadAll();
+  }catch(err){note(err.message,true);}
+};
+
+function renderOwners(){
+  const q=($("searchInput").value||"").trim().toLowerCase();
+  const cat=$("catFilter").value;
+  const rows=allOwners.filter(o=>{
+    if(cat&&o.category!==cat)return false;
+    if(!q)return true;
+    return [o.tag,o.ownerName,o.label,o.status,o.route].join(" ").toLowerCase().includes(q);
+  });
+  $("ownersBody").innerHTML=rows.length?rows.map(o=>{
+    const st=String(o.status||"AVAILABLE").toUpperCase();
+    return `<tr>
+      <td><b>${esc(o.tag)}</b><div class="muted">${esc(o.category)}</div></td>
+      <td>${esc(o.ownerName||"—")}<div class="muted">${esc(o.label||"")} ${o.ownerPhone?"• "+esc(o.ownerPhone):""}</div></td>
+      <td>${esc(o.route||"BOTH")}</td>
+      <td><span class="badge ${esc(st)}">${esc(st)}</span></td>
+      <td class="muted" style="white-space:nowrap">${esc(o.updatedAt||"")}</td>
+      <td>
+        <div class="row" style="gap:4px">
+          <button type="button" onclick="openQrFor('${esc(o.tag)}')">QR</button>
+          <button type="button" onclick="setStatus('${esc(o.tag)}','${st==="ACTIVE"?"INACTIVE":"ACTIVE"}')">${st==="ACTIVE"?"Disable":"Enable"}</button>
+          <button type="button" onclick="setStatus('${esc(o.tag)}','LOCKED')">Lock</button>
+          <button type="button" onclick="pingTag('${esc(o.tag)}')">Ping</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join(""):`<tr><td colspan="6" class="muted">No matching tags found.</td></tr>`;
+}
+
+async function loadAll(){
+  note("Syncing dashboard…");
+  try{
+    const [ov,ow]=await Promise.all([api("admin_overview"),api("admin_owners")]);
+    allOwners=ow.owners||[];
+    const avail=allOwners.filter(o=>String(o.status).toUpperCase()==="AVAILABLE").length;
+    $("kpiActive").textContent=ov.overview?.totalOwners??0;
+    $("kpiTotal").textContent=allOwners.length;
+    $("kpiAlerts").textContent=ov.overview?.alerts24h??0;
+    $("kpiAvail").textContent=avail;
+    renderOwners();
+    note("");
+  }catch(err){note(err.message,true);}
+}
+
+async function loadLogs(){
+  try{
+    const tag=($("logTagFilter").value||"").trim();
+    const res=await api("admin_logs",{tag});
+    const logs=res.logs||[];
+    $("logsBody").innerHTML=logs.length
+      ?logs.map(l=>`<tr><td style="white-space:nowrap">${esc(l.timestamp)}</td><td><b>${esc(l.tag)}</b></td><td>${esc(l.type)}</td><td>${esc(l.message)}</td></tr>`).join("")
+      :`<tr><td colspan="4" class="muted">No logs found.</td></tr>`;
+  }catch(err){note(err.message,true);}
+}
+
+window.openQrFor=tag=>{
+  $("qrTagInput").value=tag;
+  showTab("dualqr");
+};
+window.setStatus=async(tag,status)=>{
+  try{
+    await api("admin_update_owner",{tag,status});
+    note(`${tag} updated to ${status}.`);
+    loadAll();
+  }catch(err){note(err.message,true);}
+};
+window.pingTag=async tag=>{
+  try{
+    await api("admin_update_owner",{tag,op:"test_ping"});
+    note(`Test ping sent for ${tag}.`);
+  }catch(err){note(err.message,true);}
+};
+
+$("searchInput").oninput=renderOwners;
+$("catFilter").onchange=renderOwners;
+$("refreshAllBtn").onclick=loadAll;
+$("loadLogsBtn").onclick=loadLogs;
+$("pruneBtn").onclick=async()=>{
+  try{
+    const r=await api("admin_prune_sessions");
+    note(`Pruned ${r.removed} expired session(s). Remaining: ${r.remaining}.`);
+  }catch(err){note(err.message,true);}
+};
+$("csvBtn").onclick=()=>{
+  const hdr=["Tag","Category","Owner","Label","Route","Status","OwnerPhone","FamilyPhone","UpdatedAt"];
+  const lines=[hdr.join(",")].concat(allOwners.map(o=>[o.tag,o.category,o.ownerName,o.label,o.route,o.status,o.ownerPhone,o.familyPhone,o.updatedAt].map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download=`omniqr-owners-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+};
+
+/* --- Branded Dual-QR Studio --- */
 function normTag(v){
   const c=String(v||"").trim().toUpperCase().replace(/[_\s]+/g,"-");
   return /^OMN-[A-Z]{3}-\d{3}$/.test(c)?c:"OMN-VEH-001";
@@ -57,63 +394,36 @@ function roundRect(ctx,x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 async function renderBrandedQr(canvasId,tag,mode,url){
-  const canvas=$(canvasId);
-  if(!canvas)return;
-  const ctx=canvas.getContext("2d");
-  const w=canvas.width,h=canvas.height;
+  const canvas=$(canvasId);if(!canvas)return;
+  const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
   ctx.clearRect(0,0,w,h);
-
-  ctx.fillStyle="#fffdf9";
-  roundRect(ctx,8,8,w-16,h-16,24);
-  ctx.fill();
-  ctx.lineWidth=3;
-  ctx.strokeStyle=mode==="ALERT"?"#0f766e":"#0f1e2e";
-  ctx.stroke();
-
-  ctx.fillStyle="#0f1e2e";
-  roundRect(ctx,8,8,w-16,96,24);
-  ctx.fill();
-  ctx.fillRect(8,76,w-16,28);
-
-  ctx.fillStyle="#5eead4";
-  ctx.font="700 18px Inter,system-ui,sans-serif";
-  ctx.textAlign="center";
+  ctx.fillStyle="#fffdf9";roundRect(ctx,8,8,w-16,h-16,24);ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle=mode==="ALERT"?"#0f766e":"#0f1e2e";ctx.stroke();
+  ctx.fillStyle="#0f1e2e";roundRect(ctx,8,8,w-16,96,24);ctx.fill();ctx.fillRect(8,76,w-16,28);
+  ctx.fillStyle="#5eead4";ctx.font="700 18px Inter,system-ui,sans-serif";ctx.textAlign="center";
   ctx.fillText(BRAND_TITLE,w/2,46);
-
-  ctx.fillStyle="#e2e8f0";
-  ctx.font="500 12px Inter,system-ui,sans-serif";
+  ctx.fillStyle="#e2e8f0";ctx.font="500 12px Inter,system-ui,sans-serif";
   ctx.fillText(BRAND_SUB,w/2,74);
-
   ctx.fillStyle=mode==="ALERT"?"#0f766e":"#b45309";
-  roundRect(ctx,92,122,w-184,34,17);
-  ctx.fill();
-  ctx.fillStyle="#ffffff";
-  ctx.font="700 14px Inter,system-ui,sans-serif";
+  roundRect(ctx,92,122,w-184,34,17);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="700 14px Inter,system-ui,sans-serif";
   ctx.fillText(mode==="ALERT"?"ALERT QR • PUBLIC SCAN":"ACTIVATION QR • ONE-TIME",w/2,144);
-
-  ctx.fillStyle="#0f1e2e";
-  ctx.font="800 26px Inter,system-ui,sans-serif";
+  ctx.fillStyle="#0f1e2e";ctx.font="800 26px Inter,system-ui,sans-serif";
   ctx.fillText(tag,w/2,192);
-
   try{
     const img=await loadQrImage(url);
-    ctx.fillStyle="#ffffff";
-    roundRect(ctx,74,210,w-148,266,16);
-    ctx.fill();
+    ctx.fillStyle="#fff";roundRect(ctx,74,210,w-148,266,16);ctx.fill();
     ctx.drawImage(img,92,222,w-184,242);
   }catch(_){
-    ctx.fillStyle="#b42318";
-    ctx.font="600 14px Inter,system-ui,sans-serif";
+    ctx.fillStyle="#b42318";ctx.font="600 14px Inter,system-ui,sans-serif";
     ctx.fillText("QR preview unavailable offline",w/2,340);
   }
-
-  ctx.fillStyle="#516273";
-  ctx.font="600 12px Inter,system-ui,sans-serif";
+  ctx.fillStyle="#516273";ctx.font="600 12px Inter,system-ui,sans-serif";
   ctx.fillText(mode==="ALERT"?"Zero exposed phone number • Masked alert":"Keep inside pack • Lock after activation",w/2,506);
 }
 async function refreshDualQr(){
-  const tag=normTag($("qrTagInput")&&$("qrTagInput").value);
-  if($("qrTagInput"))$("qrTagInput").value=tag;
+  const tag=normTag($("qrTagInput").value);
+  $("qrTagInput").value=tag;
   const u=urlsFor(tag);
   await Promise.all([
     renderBrandedQr("actQrCanvas",tag,"ACTIVATION",u.activation),
@@ -121,17 +431,18 @@ async function refreshDualQr(){
   ]);
 }
 function downloadCanvas(canvasId,filename){
-  const c=$(canvasId);
-  if(!c)return;
   const a=document.createElement("a");
-  a.href=c.toDataURL("image/png");
-  a.download=filename;
-  a.click();
+  a.href=$(canvasId).toDataURL("image/png");
+  a.download=filename;a.click();
 }
-$("genDualQrBtn")?.addEventListener("click",refreshDualQr);
-$("dlActQrBtn")?.addEventListener("click",()=>downloadCanvas("actQrCanvas",`${normTag($("qrTagInput")?.value)}-activation-qr.png`));
-$("dlAlertQrBtn")?.addEventListener("click",()=>downloadCanvas("alertQrCanvas",`${normTag($("qrTagInput")?.value)}-alert-qr.png`));
-$("printDispatchBtn")?.addEventListener("click",()=>window.print());
-refreshDualQr();
+$("genDualQrBtn").onclick=refreshDualQr;
+$("dlActQrBtn").onclick=()=>downloadCanvas("actQrCanvas",`${normTag($("qrTagInput").value)}-activation-qr.png`);
+$("dlAlertQrBtn").onclick=()=>downloadCanvas("alertQrCanvas",`${normTag($("qrTagInput").value)}-alert-qr.png`);
+$("printDispatchBtn").onclick=()=>window.print();
+
+if(token){setAuthed(true);$("adminUserLabel").textContent="Admin";loadAll();}
+else{setAuthed(false);}
 })();
 </script>
+</body>
+</html>
