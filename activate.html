@@ -558,7 +558,7 @@
           } else if (st === "ACTIVE" || st === "LOCKED" || st === "PAUSED" || st === "INACTIVE") {
             showTagState("taken", "This tag is " + st + " and cannot be claimed again. Sign in to manage it.");
           } else if (st === "UNSOLD" || st === "BLANK" || st === "NOT_ISSUED" || data.found === false) {
-            showTagState("notfound", "Not Available (" + (st || "NOT_ISSUED") + ").");
+            showTagState("notfound", "In Database (" + (st || "NOT_ISSUED") + ").");
           } else {
             showTagState("notfound", (data && (data.message || data.error)) || "Tag is not available for activation.");
           }
