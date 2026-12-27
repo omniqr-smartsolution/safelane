@@ -61,10 +61,10 @@
       z-index: 40;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 10px 16px;
       align-items: center;
       padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -77,6 +77,7 @@
       font-weight: 800;
       font-size: 15.5px;
       text-decoration: none;
+      white-space: nowrap;
     }
     .brand-logo {
       width: 30px;
@@ -93,7 +94,7 @@
       align-items: center;
       font-size: 13.5px;
     }
-    .site-nav a { color: var(--muted); font-weight: 600; text-decoration: none; }
+    .site-nav a { color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; }
     .site-nav a:hover, .site-nav a.active { color: var(--teal); }
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .menu-btn { display: none; }
@@ -233,10 +234,10 @@
       white-space: nowrap;
     }
 
-    /* Separate 2-Up Visual Strip (keeps teal card tight & proportional) */
+    /* Auto-fit Visual Strip (zero empty/black slot if one image fails) */
     .relay-gallery {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
     }
     .relay-media {
@@ -245,7 +246,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       aspect-ratio: 16 / 9;
-      max-height: 225px;
+      max-height: 235px;
     }
     .relay-media img {
       width: 100%;
@@ -534,12 +535,12 @@
           </div>
         </div>
 
-        <div class="relay-gallery" aria-label="Relay architecture visuals">
+        <div class="relay-gallery" id="relayGallery" aria-label="Relay architecture visuals">
           <div class="relay-media">
-            <img src="./assets/assets_banner-hero_relay_2.webp" alt="OmniQR Live masked alert relay banner" onerror="this.closest('.relay-media').style.display='none'">
+            <img src="./assets/assets_banner-hero_relay_2.webp" alt="OmniQR Live masked alert relay banner" data-gallery-img>
           </div>
           <div class="relay-media">
-            <img src="./assets/assets_banner-hero_relay_3.webp" alt="OmniQR Live relay architecture and scan flow" onerror="this.closest('.relay-media').style.display='none'">
+            <img src="./assets/assets_banner-hero_relay_3.webp" alt="OmniQR Live relay architecture and scan flow" data-gallery-img>
           </div>
         </div>
       </div>
@@ -770,6 +771,14 @@
         a.addEventListener("click", () => {
           nav.classList.remove("open");
           menuBtn?.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      const gallery = document.getElementById("relayGallery");
+      document.querySelectorAll("[data-gallery-img]").forEach(img => {
+        img.addEventListener("error", () => {
+          img.closest(".relay-media")?.remove();
+          if (gallery && !gallery.querySelector(".relay-media")) gallery.remove();
         });
       });
 
