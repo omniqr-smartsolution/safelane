@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
-  <meta name="description" content="Terms, Privacy Policy, Data Collection, Consent, Limitations, Support, and Grievance details for OmniQR Live • Smart Solutions.">
+  <meta name="description" content="Terms, Privacy Policy, Data Collection, Consent, Service Limitations, Pricing, Refund, Support, and Grievance details for OmniQR Live • Smart Solutions.">
   <title>Legal &amp; Privacy • OmniQR Live</title>
   <style>
     :root {
@@ -44,7 +44,7 @@
     .site-header {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -90,6 +90,9 @@
       max-width: 920px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px;
       justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted);
     }
+    @media (min-width: 821px) {
+      .menu-btn { display: none !important; }
+    }
     @media (max-width: 820px) {
       .menu-btn { display: inline-flex; }
       .site-nav {
@@ -103,10 +106,6 @@
 <body>
   <header class="site-header">
     <a class="brand-mark" href="./index.html">OmniQR Live • Smart Solutions</a>
-    <div class="header-actions">
-      <button class="btn" id="themeBtn" type="button" aria-label="Toggle Day and Night mode">Night</button>
-      <button class="btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="primaryNav">Menu</button>
-    </div>
     <nav class="site-nav" id="primaryNav" aria-label="Primary navigation">
       <a href="./index.html">Home</a>
       <a href="./activate.html">Activate</a>
@@ -114,6 +113,10 @@
       <a href="./login.html">Owner Login</a>
       <a class="active" href="./legal.html">Legal</a>
     </nav>
+    <div class="header-actions">
+      <button class="btn" id="themeBtn" type="button" aria-label="Toggle Day and Night mode">Night</button>
+      <button class="btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="primaryNav">Menu</button>
+    </div>
   </header>
 
   <main class="container">
@@ -121,29 +124,91 @@
       <h1>Legal, Privacy &amp; Policy Notice</h1>
       <p class="muted">
         Brand: <strong>OmniQR Live • Smart Solutions</strong> (SafeLane QR) •
-        Last updated: <span class="ph">[PLACEHOLDER: Insert Effective Date, e.g., DD MMM YYYY]</span>
+        Effective Date: <strong>27 Dec 2026</strong>
       </p>
       <p class="muted" style="margin-top:8px">
-        Highlighted <span class="ph">[PLACEHOLDER]</span> fields are draft markers and must be completed with verified business details before public launch.
+        Draft policy populated with currently available project details. Items highlighted with <span class="ph">[UPDATE LATER]</span> can be filled in before full commercial launch.
       </p>
       <nav class="toc" aria-label="Legal sections">
-        <a href="#terms">1. Terms</a><a href="#privacy">2. Privacy</a><a href="#data">3. Data Usage</a>
-        <a href="#consent">4. Consent</a><a href="#activation">5. QR Activation</a><a href="#limitations">6. Limitations</a>
-        <a href="#pricing">7. Pricing &amp; Refunds</a><a href="#support">8. Support</a><a href="#grievance">9. Grievance</a>
-        <a href="#operator">10. Operator Info</a>
+        <a href="#terms">1. Terms</a><a href="#privacy">2. Privacy</a><a href="#data">3. Data</a>
+        <a href="#consent">4. Consent</a><a href="#activation">5. Activation</a><a href="#limitations">6. Limitations</a>
+        <a href="#pricing">7. Pricing</a><a href="#refund">8. Refund</a><a href="#support">9. Support</a>
+        <a href="#grievance">10. Grievance</a><a href="#operator">11. Operator</a>
       </nav>
     </div>
 
-    <section class="legal-section" id="terms"><h2>1. Terms and Conditions</h2><p>By accessing or activating a SafeLane QR tag operated under <strong>OmniQR Live • Smart Solutions</strong>, you agree to use the service only for lawful safety, parking, lost-and-found, family, medical-ID, or gate-assistance alerts.</p><ul><li>Users must not misuse alert forms to send spam, harassment, false emergency reports, or illegal content.</li><li>We reserve the right to temporarily lock or disable any tag involved in suspected abuse or policy violations.</li><li>Jurisdiction: <span class="ph">[PLACEHOLDER: Applicable Jurisdiction / State, India]</span>.</li></ul></section>
-    <section class="legal-section" id="privacy"><h2>2. Privacy Policy</h2><p>SafeLane QR minimizes public exposure of personal contact details. Public scan views display masked indicators only—raw phone numbers and emails are not shown on the scan page.</p><p>Owner panel access uses 6-digit email OTP verification with automatic session expiry.</p></section>
-    <section class="legal-section" id="data"><h2>3. Data Collection and Usage</h2><ul><li><strong>Activation details:</strong> Tag ID, owner name, mobile number, email address, optional family backup contact, label, and alert route.</li><li><strong>Alert logs:</strong> Timestamp (IST), tag ID, selected alert reason, sanitized note, and delivery status.</li><li><strong>Security logs:</strong> Rate-limit events, abuse reports, and session records.</li></ul></section>
-    <section class="legal-section" id="consent"><h2>4. Consent</h2><p>Submitting activation records your consent to store tag details and route structured alerts to your registered email. You can pause alerts anytime via <a href="./login.html">Owner Login</a>.</p></section>
-    <section class="legal-section" id="activation"><h2>5. QR Activation and Usage</h2><ul><li>Only pre-issued <code>AVAILABLE</code> tags can be activated via self-service.</li><li>Once <code>ACTIVE</code>, tags are locked against unauthorized re-registration.</li><li>Keep Activation QR private; display only the public Alert QR.</li></ul></section>
-    <section class="legal-section" id="limitations"><h2>6. Service Limitations</h2><p>This service is an auxiliary communication aid and does not replace police, ambulance, fire, or emergency services. Email alerts are live today; WhatsApp delivery is a future rollout and not guaranteed until enabled.</p></section>
-    <section class="legal-section" id="pricing"><h2>7. Pricing, Cancellation and Refund Policy</h2><p>Plan pricing &amp; renewal terms: <span class="ph">[PLACEHOLDER: Insert Verified Plan Pricing / Renewal Details]</span>.</p><p>Cancellation &amp; refunds: <span class="ph">[PLACEHOLDER: Insert Verified Refund &amp; Replacement Policy]</span>.</p></section>
-    <section class="legal-section" id="support"><h2>8. Customer Support</h2><ul><li><strong>Email:</strong> <a id="supportEmailLink" href="mailto:omniqrsmartsolution@gmail.com">omniqrsmartsolution@gmail.com</a></li><li><strong>Phone / WhatsApp:</strong> <span class="ph">[PLACEHOLDER: Insert Verified Support Number]</span></li><li><strong>Hours:</strong> <span class="ph">[PLACEHOLDER: Insert Support Days &amp; Hours]</span></li></ul></section>
-    <section class="legal-section" id="grievance"><h2>9. Grievance Contact</h2><ul><li><strong>Officer Name:</strong> <span class="ph">[PLACEHOLDER: Insert Full Name]</span></li><li><strong>Email:</strong> <span class="ph">[PLACEHOLDER: Insert Grievance Email]</span></li><li><strong>Response Timeline:</strong> <span class="ph">[PLACEHOLDER: Insert Response Window]</span></li></ul></section>
-    <section class="legal-section" id="operator"><h2>10. Business / Operator Information</h2><ul><li><strong>Brand:</strong> OmniQR Live • Smart Solutions</li><li><strong>Entity / Proprietor:</strong> <span class="ph">[PLACEHOLDER: Insert Legal Entity / Proprietor Name]</span></li><li><strong>Address:</strong> <span class="ph">[PLACEHOLDER: Insert Verified Business Address]</span></li><li><strong>Registration / GST:</strong> <span class="ph">[PLACEHOLDER: Insert Registration / GST or N/A]</span></li><li><strong>Domain:</strong> <span class="ph">[PLACEHOLDER: Confirm omniqrlive.in once active]</span></li></ul></section>
+    <section class="legal-section" id="terms">
+      <h2>1. Terms &amp; Conditions</h2>
+      <p>Use SafeLane QR tags only for lawful safety, parking, lost-and-found, family, medical-ID, or gate-assistance alerts. Spam, harassment, or false reports may result in tag suspension. Service is intended for users in India under applicable Indian laws (<span class="ph">[UPDATE LATER: City / State Jurisdiction]</span>).</p>
+    </section>
+
+    <section class="legal-section" id="privacy">
+      <h2>2. Privacy Policy</h2>
+      <p>Public scan pages do not display raw phone numbers or email addresses. Owner panel access is protected by 6-digit email OTP verification with automatic session expiry.</p>
+    </section>
+
+    <section class="legal-section" id="data">
+      <h2>3. Data Collection and Usage</h2>
+      <ul>
+        <li><strong>Activation:</strong> Tag ID, owner name, mobile number, email, optional family backup contact, asset/vehicle label, and alert route.</li>
+        <li><strong>Alerts:</strong> Timestamp (IST), tag ID, selected reason, sanitized note, and delivery status.</li>
+        <li><strong>Security:</strong> Rate-limit events (10-minute cooldown), abuse reports, and session records.</li>
+      </ul>
+    </section>
+
+    <section class="legal-section" id="consent">
+      <h2>4. Consent</h2>
+      <p>Submitting the activation form records consent to store tag details and route structured alerts to your registered email. You can pause alerts anytime by signing in via <a href="./login.html">Owner Login</a> and setting your card to <strong>INACTIVE</strong>.</p>
+    </section>
+
+    <section class="legal-section" id="activation">
+      <h2>5. QR Activation Terms</h2>
+      <p>Only pre-issued <code>AVAILABLE</code> tags may be activated via self-service. Once <code>ACTIVE</code>, tags lock to prevent unauthorized overwrites. Keep Activation QRs private and display only the public Alert QR externally.</p>
+    </section>
+
+    <section class="legal-section" id="limitations">
+      <h2>6. Service Limitations</h2>
+      <p>This service is an auxiliary communication aid—not a substitute for police (100/112), ambulance (108), or fire services. Automated WhatsApp alerts, live GPS tracking, and masked calling are not active. Email delivery depends on internet and third-party availability.</p>
+    </section>
+
+    <section class="legal-section" id="pricing">
+      <h2>7. Pricing and Payment Terms</h2>
+      <p>No online payment gateway is active on this static site. <span class="ph">[UPDATE LATER: Final Basic / Pro plan pricing and approved payment process]</span>.</p>
+    </section>
+
+    <section class="legal-section" id="refund">
+      <h2>8. Cancellation and Refund Policy</h2>
+      <p>You may deactivate your QR tag at any time from your Owner Panel. <span class="ph">[UPDATE LATER: Final replacement, cancellation, and refund rules]</span>.</p>
+    </section>
+
+    <section class="legal-section" id="support">
+      <h2>9. Customer Support</h2>
+      <ul>
+        <li><strong>Email:</strong> <a id="supportEmailLink" href="mailto:omniqrsmartsolution@gmail.com">omniqrsmartsolution@gmail.com</a></li>
+        <li><strong>WhatsApp (Manual Support Only):</strong> <span class="ph">[UPDATE LATER: Add support number if applicable]</span></li>
+        <li><strong>Hours:</strong> <span class="ph">[UPDATE LATER: Support days &amp; IST hours]</span></li>
+      </ul>
+    </section>
+
+    <section class="legal-section" id="grievance">
+      <h2>10. Grievance Redressal</h2>
+      <ul>
+        <li><strong>Officer Name:</strong> <span class="ph">[UPDATE LATER: Full Name]</span></li>
+        <li><strong>Email:</strong> <a href="mailto:omniqrsmartsolution@gmail.com">omniqrsmartsolution@gmail.com</a></li>
+        <li><strong>Response Timeline:</strong> <span class="ph">[UPDATE LATER: Expected turnaround, e.g., 3–5 working days]</span></li>
+      </ul>
+    </section>
+
+    <section class="legal-section" id="operator">
+      <h2>11. Business / Operator Details</h2>
+      <ul>
+        <li><strong>Brand:</strong> OmniQR Live • Smart Solutions (SafeLane QR)</li>
+        <li><strong>Legal Entity / Proprietor:</strong> <span class="ph">[UPDATE LATER: Legal Name]</span></li>
+        <li><strong>Operating Area / Address:</strong> Raipur, India (<span class="ph">[UPDATE LATER: Full Registered Office Address]</span>)</li>
+        <li><strong>GST / Registration:</strong> <span class="ph">[UPDATE LATER: Number or N/A]</span></li>
+        <li><strong>Domain:</strong> omniqrlive.in (target domain; currently served via GitHub Pages)</li>
+      </ul>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -190,8 +255,8 @@
         nav.classList.toggle("open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
       });
-      nav?.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => {
+      nav?.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
           nav.classList.remove("open");
           menuBtn?.setAttribute("aria-expanded", "false");
         });
