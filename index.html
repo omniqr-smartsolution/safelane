@@ -4,100 +4,310 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" id="themeColorMeta" content="#f6f3ec">
-  <meta name="description" content="OmniQR Live — Let anyone reach you privately and instantly via your QR. Zero shared numbers, no app needed.">
-  <title>OmniQR Live — SafeLane QR</title>
+  <meta name="description" content="OmniQR Live • Smart Solutions — Scan. Connect. Assist. Without sharing personal numbers. Smart QR tags for vehicles, parking, kids, elders, pets, keys, bags, and gates in India.">
+  <meta property="og:title" content="OmniQR Live • Smart Solutions — One Smart QR. Help When It Matters.">
+  <meta property="og:description" content="Privacy-first self-service QR tags for vehicles, family safety, medical ID, pets, belongings, and gates in India.">
+  <meta property="og:type" content="website">
+  <title>OmniQR Live • Smart Solutions — One Smart QR. Help When It Matters.</title>
   <style>
     :root {
-      --bg: #f6f3ec; --surface: #fffdf9; --surface-2: #efeae0; --border: #ddd6c9;
-      --ink: #0f1e2e; --muted: #516273; --teal: #0f766e; --teal-soft: rgba(15,118,110,.12);
-      --on: #fff; --warn: #b45309; --radius: 16px; --shadow: 0 10px 28px rgba(15,30,46,.08);
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --surface-2: #efeae0;
+      --border: #ddd6c9;
+      --ink: #0f1e2e;
+      --muted: #516273;
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.1);
+      --on: #ffffff;
+      --bad: #b42318;
+      --warn: #b45309;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 30, 46, 0.06);
       color-scheme: light;
     }
     [data-theme="night"] {
-      --bg: #070f1a; --surface: #0e1b2d; --surface-2: #13233a; --border: #20324b;
-      --ink: #f8fafc; --muted: #94a3b8; --teal: #14b8a6; --teal-soft: rgba(20,184,166,.16);
-      --on: #04110f; --warn: #fcd34d; --shadow: 0 12px 32px rgba(0,0,0,.38);
+      --bg: #070f1a;
+      --surface: #0e1b2d;
+      --surface-2: #13233a;
+      --border: #20324b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --on: #04110f;
+      --bad: #ff8a80;
+      --warn: #fcd34d;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 Inter, system-ui, -apple-system, sans-serif; overflow-x: hidden; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
     a { color: var(--teal); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
+    /* Header */
     .site-header {
-      position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      padding: calc(10px + env(safe-area-inset-top)) 18px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
     }
-    .brand-mark { display: inline-flex; align-items: center; gap: 9px; margin-right: auto; color: var(--ink); font-weight: 800; }
-    .brand-mark img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
-    .site-nav { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 13.5px; }
-    .site-nav a { color: var(--muted); font-weight: 600; }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      margin-right: auto;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .site-nav {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 13.5px;
+    }
+    .site-nav a { color: var(--muted); font-weight: 600; text-decoration: none; }
+    .site-nav a:hover, .site-nav a.active { color: var(--teal); }
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .menu-btn { display: none; }
-    .teal-strip { background: var(--teal); color: var(--on); text-align: center; font-size: 12.5px; font-weight: 600; padding: 7px 14px; }
 
+    /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 10px 18px;
-      border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: 700 14px/1 inherit; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
     }
-    .btn.primary { background: var(--teal); border-color: var(--teal); color: var(--on); box-shadow: 0 6px 18px var(--teal-soft); }
-    .btn.sm { min-height: 34px; padding: 6px 13px; font-size: 13px; }
-    .btn.block { width: 100%; }
+    .btn:hover { text-decoration: none; border-color: var(--teal); }
+    .btn.primary { background: var(--teal); border-color: var(--teal); color: var(--on); }
+    .btn.sm { min-height: 34px; padding: 6px 12px; font-size: 13px; }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px 44px; }
-    section { margin-top: 28px; }
+    /* Layout */
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px 18px 44px; }
+    section { margin-top: 30px; }
+    .section-head { margin-bottom: 14px; }
+    .section-head h2 { margin: 0 0 4px; font-size: clamp(20px, 2.5vw, 24px); letter-spacing: -0.015em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Hero */
     .hero {
-      text-align: center; background: radial-gradient(circle at 50% 0%, var(--teal-soft), transparent 65%), var(--surface);
-      border: 1px solid var(--border); border-radius: 22px; padding: 28px 20px; box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      margin-top: 4px;
+      box-shadow: var(--shadow);
     }
     .eyebrow {
-      display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--teal); font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
     }
-    .hero h1 { margin: 14px auto 10px; max-width: 740px; font-size: clamp(28px, 6vw, 46px); line-height: 1.12; }
-    .underline-teal { color: var(--teal); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-    .lead { margin: 0 auto 16px; max-width: 640px; color: var(--muted); }
-    .trust-checks { list-style: none; padding: 0; margin: 0 auto 18px; max-width: 560px; display: grid; gap: 6px; text-align: left; font-size: 13.5px; }
-    .trust-checks li::before { content: "✓ "; color: var(--teal); font-weight: 800; }
-
-    .hero-visuals { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; max-width: 880px; margin: 0 auto 20px; }
-    .media-frame { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); aspect-ratio: 16 / 9; }
-    .media-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cta-stack { max-width: 420px; margin: 0 auto; display: grid; gap: 10px; }
-
-    .demo-proof {
-      margin-top: 16px; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px;
-      padding: 8px 14px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px;
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+      margin: 0 0 12px;
+      letter-spacing: -0.025em;
     }
-    .stars { color: #f59e0b; }
+    .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 14px; }
+    .hero-checks {
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .hero-checks li::before { content: "✓ "; color: var(--teal); font-weight: 800; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-meta { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
 
-    .section-head { text-align: center; margin-bottom: 16px; }
-    .section-head h2 { margin: 6px 0 4px; font-size: clamp(22px, 3.5vw, 30px); }
-    .section-head p { margin: 0 auto; max-width: 620px; color: var(--muted); font-size: 14px; }
+    /* Hero Banner Visual */
+    .hero-visual {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .banner-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      aspect-ratio: 16 / 9;
+    }
+    .banner-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .demo-note { margin-top: 10px; font-size: 12px; color: var(--muted); }
 
-    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .card-thumb { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
-    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card h3 { margin: 0; font-size: 16px; }
+    /* Grids & Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card h3 { margin: 8px 0 4px; font-size: 16px; }
     .card p { margin: 0; color: var(--muted); font-size: 13.5px; }
-    .badge { align-self: flex-start; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
-    .badge.live { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal); }
-    .badge.soon { background: var(--surface-2); color: var(--warn); border: 1px dashed var(--warn); }
 
-    .rollout-box { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--teal); border-radius: var(--radius); padding: 16px 18px; }
-    .cta-band { background: var(--surface); border: 2px solid var(--teal); border-radius: 18px; padding: 24px; text-align: center; }
-    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
-    .site-footer { margin-top: 34px; border-top: 1px solid var(--border); background: var(--surface); padding: 22px 18px; }
-    .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+    /* Sticker Gallery */
+    .mockup-art {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      margin-bottom: 10px;
+    }
+    .mockup-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .pill.teal { background: var(--teal); color: var(--on); }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--teal);
+      color: var(--on);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    /* FAQ */
+    .faq-list { display: grid; gap: 10px; }
+    details.faq {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    details.faq summary { font-weight: 700; font-size: 14.5px; cursor: pointer; list-style: none; }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: "+"; float: right; color: var(--teal); font-weight: 800; }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
+
+    /* Final CTA */
+    .cta-band {
+      background: var(--surface);
+      border: 2px solid var(--teal);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 34px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 22px 20px;
+    }
+    .footer-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
     .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
 
-    @media (min-width: 821px) { .menu-btn { display: none !important; } }
+    @media (min-width: 821px) {
+      .menu-btn { display: none !important; }
+    }
     @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 20px; }
+      .site-header { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; }
+      .container { padding: 16px 14px 36px; }
       .menu-btn { display: inline-flex; }
-      .site-nav { display: none; width: 100%; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+      .site-nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
       .site-nav.open { display: flex; }
     }
   </style>
@@ -105,139 +315,215 @@
 <body>
   <header class="site-header">
     <a class="brand-mark" href="./index.html">
-      <img src="./assets/assets_logo-omniqr.webp" data-fallback="./assets/logo-omniqr.webp" alt="OmniQR logo">
-      <span>OmniQR Live</span>
+      <img class="brand-logo" src="./assets/assets_logo-omniqr.webp" alt="OmniQR Live logo" onerror="this.style.display='none'">
+      <span>OmniQR Live • Smart Solutions</span>
     </a>
-    <nav class="site-nav" id="primaryNav">
-      <a href="#categories">Categories</a>
-      <a href="#rollout">Rolling Out</a>
+    <nav class="site-nav" id="primaryNav" aria-label="Primary navigation">
+      <a class="active" href="./index.html">Home</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#gallery">Mockups</a>
+      <a href="#faq">FAQs</a>
       <a href="./legal.html#support">Support</a>
       <a href="./login.html">Owner Login</a>
+      <a class="btn sm primary" href="./activate.html">Activate QR</a>
     </nav>
     <div class="header-actions">
-      <a class="btn sm primary" href="./activate.html">Activate QR</a>
-      <button class="btn sm" id="themeBtn" type="button">Night</button>
+      <button class="btn sm" id="themeBtn" type="button" aria-label="Toggle Day and Night mode">Night</button>
       <button class="btn sm menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="primaryNav">Menu</button>
     </div>
   </header>
-  <div class="teal-strip">Privacy-First QR Shield • Zero Shared Numbers • Single-Click Pause Anytime</div>
 
   <main class="container">
-    <section class="hero">
-      <span class="eyebrow">SafeLane QR • India MVP</span>
-      <h1>Let Anyone Reach You <span class="underline-teal">Privately</span> &amp; Instantly Via Your QR</h1>
-      <p class="lead">Masked email alert relay with 10-minute anti-spam cooldown, Email OTP owner console, and Founding 1-Year Free activation.</p>
-      <ul class="trust-checks">
-        <li>No batteries, no app download — works in any smartphone camera</li>
-        <li>Single-click disconnect / pause (ACTIVE ↔ INACTIVE via OTP Owner Login)</li>
-        <li>Numbers &amp; addresses stay hidden in all cases</li>
-      </ul>
-      <div class="hero-visuals">
-        <div class="media-frame">
-          <img src="./assets/hero-windshield-demo.webp" data-fallback="./assets/hero-windshield-demo.png" alt="Demo SafeLane QR sticker on car windshield">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <span class="eyebrow">Scan. Connect. Assist. • Made for India</span>
+        <h1 id="heroTitle">One Smart QR. Help When It Matters.</h1>
+        <p class="lead">
+          Masked email alert relay with 10-minute anti-spam cooldown, Email OTP owner console, and privacy-first alerts without publicly displaying your personal mobile number.
+        </p>
+        <ul class="hero-checks">
+          <li>No batteries, no app download — works in any smartphone camera</li>
+          <li>Single-click disconnect / pause (ACTIVE ↔ INACTIVE via OTP Owner Login)</li>
+          <li>Numbers &amp; addresses stay hidden in all cases</li>
+        </ul>
+        <div class="actions">
+          <a class="btn primary" href="./activate.html">Activate Your QR</a>
+          <a class="btn" href="#how-it-works">Explore How It Works</a>
         </div>
-        <div class="media-frame">
-          <img src="./assets/assets_banner-hero-relay.webp" data-fallback="./assets/banner-hero-relay.webp" alt="OmniQR Live masked alert relay preview">
+        <div class="hero-meta">No app needed to scan &nbsp;•&nbsp; Self-service activation &nbsp;•&nbsp; One-time claim lock</div>
+      </div>
+
+      <div class="hero-visual" aria-label="OmniQR Live banner preview">
+        <div class="banner-frame">
+          <img src="./assets/assets_banner-hero-relay.webp" alt="OmniQR Live masked alert relay banner" onerror="this.closest('.hero-visual').style.display='none'">
         </div>
-      </div>
-      <div class="hero-cta-stack">
-        <a class="btn primary block" href="./activate.html">Activate My Free Tag</a>
-        <a class="btn block" href="./login.html">Owner Login (Single-Click Pause)</a>
-      </div>
-      <div class="demo-proof">
-        <span class="stars" aria-hidden="true">★★★★★</span>
-        <span><strong>1,400+</strong> demo tags preview</span>
-        <span class="badge soon">Demo UI</span>
+        <div class="demo-note">Illustrative banner preview. Personal numbers stay hidden on scan.</div>
       </div>
     </section>
 
-    <section id="categories">
+    <!-- Selected Tag Images -->
+    <section id="gallery">
       <div class="section-head">
-        <h2>Categories — Live vs. Coming Soon</h2>
-        <p>Uniform card framing with DEMO QR mockups across every category.</p>
+        <h2>Selected QR Tag Previews</h2>
+        <p>Sample tag visuals from your assets folder. All QR marks below are <strong>DEMO</strong> visuals.</p>
       </div>
-      <div class="cat-grid">
+      <div class="grid-3">
         <article class="card">
-          <div class="card-thumb">
-            <img src="./assets/vehicle.webp" data-fallback="./assets/assets%20sticker-vehicle.webp" alt="Vehicle and SUV QR demo">
+          <div class="mockup-art">
+            <img src="./assets/vehicle.webp" alt="Vehicle QR demo tag" onerror="this.closest('.mockup-art').style.display='none'">
           </div>
-          <span class="badge live">Live • Email Alert</span>
-          <h3>Vehicle &amp; SUV</h3>
-          <p>Windshield &amp; parking alerts.</p>
+          <h3>Vehicle QR Tag</h3>
+          <p>Windshield &amp; parking alerts with masked email relay.</p>
         </article>
+
         <article class="card">
-          <div class="card-thumb">
-            <img src="./assets/bags.webp" data-fallback="./assets/sticker-bags.webp" alt="Bags and luggage QR demo">
+          <div class="mockup-art">
+            <img src="./assets/keys.webp" alt="Key finder QR demo tag" onerror="this.closest('.mockup-art').style.display='none'">
           </div>
-          <span class="badge live">Live • Email Alert</span>
-          <h3>Bags &amp; Luggage</h3>
-          <p>Travel &amp; daily bag recovery.</p>
+          <h3>Key Finder QR Tag</h3>
+          <p>Compact keychain tag for lost keys and desk notices.</p>
         </article>
+
         <article class="card">
-          <div class="card-thumb">
-            <img src="./assets/keys.webp" data-fallback="./assets/sticker-keys.webp" alt="Keys and keychain QR demo">
+          <div class="mockup-art">
+            <img src="./assets/sticker-pet.webp" alt="Pet collar QR demo tag" onerror="this.closest('.mockup-art').style.display='none'">
           </div>
-          <span class="badge live">Live • Email Alert</span>
-          <h3>Keys &amp; Keychain</h3>
-          <p>Keyring return notices.</p>
+          <h3>Pet QR Tag</h3>
+          <p>Attached to a pet collar so finders can alert the owner quickly.</p>
         </article>
+
         <article class="card">
-          <div class="card-thumb">
-            <img src="./assets/sticker-pet.webp" data-fallback="./assets/pet.webp" alt="Pet collar QR demo">
+          <div class="mockup-art">
+            <img src="./assets/child-soon.webp" alt="Child safety QR demo tag" onerror="this.closest('.mockup-art').style.display='none'">
           </div>
-          <span class="badge live">Live • Email Alert</span>
-          <h3>Pet Collar</h3>
-          <p>Quick sighting notifications.</p>
+          <h3>Child Safety QR Tag</h3>
+          <p>Planned guardian safety flow for school bags and IDs.</p>
         </article>
+
         <article class="card">
-          <div class="card-thumb">
-            <img src="./assets/child-soon.webp" data-fallback="./assets/sticker-child-soon.webp" alt="Child and family QR demo">
+          <div class="mockup-art">
+            <img src="./assets/elder-soon.webp" alt="Medical ID QR demo tag" onerror="this.closest('.mockup-art').style.display='none'">
           </div>
-          <span class="badge soon">Coming Soon</span>
-          <h3>Child &amp; Family</h3>
-          <p>Planned guardian safety flow.</p>
+          <h3>Medical ID QR Tag</h3>
+          <p>Planned care ID and urgent family notification flow.</p>
         </article>
+
         <article class="card">
-          <div class="card-thumb">
-            <img src="./assets/elder-soon.webp" data-fallback="./assets/sticker-elder-soon.webp" alt="Elder and medical QR demo">
+          <div class="mockup-art">
+            <img src="./assets/assets_sticker-gate-soon.webp" alt="Gate and visitor QR demo tag" onerror="this.closest('.mockup-art').style.display='none'">
           </div>
-          <span class="badge soon">Coming Soon</span>
-          <h3>Elder &amp; Medical</h3>
-          <p>Planned care ID &amp; medical flow.</p>
-        </article>
-        <article class="card">
-          <div class="card-thumb">
-            <img src="./assets/assets_sticker-gate-soon.webp" data-fallback="./assets/gate-soon.webp" alt="Gate and visitors QR demo">
-          </div>
-          <span class="badge soon">Coming Soon</span>
-          <h3>Gate &amp; Visitors</h3>
-          <p>Planned society entry &amp; standee flow.</p>
+          <h3>Gate / Visitor QR Tag</h3>
+          <p>Planned entrance &amp; visitor standee assistance flow.</p>
         </article>
       </div>
     </section>
 
-    <section id="rollout" class="rollout-box">
-      <strong>Rolling Out (Separate from Active Tags):</strong> WhatsApp alert relay &amp; call-inform options are planned rollouts — your personal phone number remains masked in every scenario.
+    <!-- How It Works -->
+    <section id="how-it-works">
+      <div class="section-head">
+        <h2>How It Works</h2>
+        <p>Three straightforward steps from self-service activation to connected alerts.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="step-num">1</span>
+          <h3>Activate Your QR</h3>
+          <p>Register your pre-issued QR tag on <a href="./activate.html">Activate</a> and add your contact details and backup contact.</p>
+        </article>
+        <article class="card">
+          <span class="step-num">2</span>
+          <h3>Place Your QR</h3>
+          <p>Attach the public Alert QR sticker to your vehicle, school bag, keychain, pet collar, luggage, or gate entrance.</p>
+        </article>
+        <article class="card">
+          <span class="step-num">3</span>
+          <h3>Get Connected</h3>
+          <p>When someone scans the QR in a smartphone browser, they follow the structured alert form to notify the registered owner by email.</p>
+        </article>
+      </div>
     </section>
 
-    <section class="cta-band">
-      <h2 style="margin:0 0 6px">Ready to Activate Your SafeLane Tag?</h2>
-      <p style="margin:0;color:var(--muted)">Claim your tag or manage active status anytime.</p>
-      <div class="cta-actions">
-        <a class="btn primary" href="./activate.html">Activate QR</a>
-        <a class="btn" href="./legal.html">Legal &amp; Privacy</a>
+    <!-- Solutions / Use Cases -->
+    <section id="solutions">
+      <div class="section-head">
+        <h2>Solutions &amp; Supported Categories</h2>
+        <p>Every category below maps directly to the active SafeLane alert workflow.</p>
+      </div>
+      <div class="grid-4">
+        <article class="card"><span class="pill teal">VEH</span><h3>Vehicle &amp; Parking</h3><p>Wrong-parking, blocking, headlights, doors, or road incident notifications.</p></article>
+        <article class="card"><span class="pill teal">KID</span><h3>Child &amp; Family Safety</h3><p>Quick guardian contact options for school bags and child ID tags.</p></article>
+        <article class="card"><span class="pill teal">MED</span><h3>Elderly &amp; Medical ID</h3><p>Fall assistance, allergy/medicine check, or urgent family notification.</p></article>
+        <article class="card"><span class="pill teal">PET</span><h3>Pet Safety</h3><p>Collar tag alerts for found-safe, injured, or roaming pet sightings.</p></article>
+        <article class="card"><span class="pill teal">KEY</span><h3>Keys &amp; Belongings</h3><p>Notify owners when keys are found or submitted at a security desk.</p></article>
+        <article class="card"><span class="pill teal">BAG</span><h3>Bags &amp; Luggage</h3><p>Lost-and-found notifications for travel bags and backpacks.</p></article>
+        <article class="card"><span class="pill teal">GAT</span><h3>Gate &amp; Visitor</h3><p>Guest, delivery/parcel, and service staff alerts at home or society gates.</p></article>
+      </div>
+    </section>
+
+    <!-- Why OmniQR + Privacy & Trust -->
+    <section id="privacy">
+      <div class="grid-2">
+        <article class="card">
+          <h2 style="margin:0 0 10px;font-size:20px">Why OmniQR?</h2>
+          <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:14px">
+            <li>No app installation required for scanning in a supported browser.</li>
+            <li>Structured contact without publicly displaying your mobile number.</li>
+            <li>Simple one-time self-service activation with owner lock.</li>
+            <li>Manage cards anytime via OTP-verified <a href="./login.html">Owner Login</a>.</li>
+            <li>Built-in 10-minute cooldown to reduce repeat spam scans.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h2 style="margin:0 0 10px;font-size:20px">Privacy &amp; Transparency</h2>
+          <p style="margin-bottom:8px"><strong>What scanners see:</strong> Only whether a tag is active and masked contact cues—never your raw mobile number or email.</p>
+          <p style="margin-bottom:8px"><strong>What is sent:</strong> Selected alert reason and an optional short note are emailed to the registered owner.</p>
+          <p><strong>Important limit:</strong> Automated WhatsApp alerts, live GPS tracking, masked calling, and online payment processing are <em>not</em> advertised as live features.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="section-head">
+        <h2>Frequently Asked Questions</h2>
+        <p>Clear answers based on the live SafeLane V-4.2 system.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq"><summary>What is OmniQR?</summary><p>OmniQR Live • Smart Solutions (SafeLane QR) is a self-service QR tag platform that lets people send structured email alerts to a tag owner without displaying personal phone numbers publicly.</p></details>
+        <details class="faq"><summary>Does the scanner need an app?</summary><p>No. Any smartphone camera and supported web browser can scan the QR and open the alert page.</p></details>
+        <details class="faq"><summary>Will my personal mobile number be visible?</summary><p>No. The public scan page does not expose your raw phone number or email address.</p></details>
+        <details class="faq"><summary>How do I activate my QR tag or update my details?</summary><p>Use <a href="./activate.html">Activate Your QR</a> for one-time setup. After activation, sign in via 6-digit email OTP on <a href="./login.html">Owner Login</a> to toggle your card ACTIVE/INACTIVE or update your label and alert route.</p></details>
+        <details class="faq"><summary>Does OmniQR provide emergency services or automated WhatsApp alerts?</summary><p>No. OmniQR is an auxiliary notification aid, not a replacement for police, ambulance, or fire services. Alerts are sent via email; WhatsApp is limited to manual customer support if offered.</p></details>
+        <details class="faq"><summary>What if the scanner has no internet connection?</summary><p>An active internet connection is required for the browser to load the alert page and submit an alert.</p></details>
+        <details class="faq"><summary>How can I contact support?</summary><p>Email us at <a id="faqMailLink" href="mailto:omniqrsmartsolution@gmail.com">omniqrsmartsolution@gmail.com</a> or visit the <a href="./legal.html#support">Support section</a>.</p></details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="cta-band" aria-label="Final call to action">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:21px">Give Your Important Things a Smarter Way to Connect.</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px">Activate a pre-issued tag or sign in to manage your existing cards.</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="./activate.html">Activate Your QR</a>
+        <a class="btn" href="./login.html">Owner Login</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div><strong>OmniQR Live</strong> — SafeLane QR</div>
+      <div><strong>OmniQR Live • Smart Solutions</strong> — Privacy-first QR assistance for India.</div>
       <div class="footer-links">
         <a href="./activate.html">Activate</a>
         <a href="./alert.html">Alert</a>
         <a href="./login.html">Owner Login</a>
-        <a href="./legal.html">Legal</a>
+        <a href="./legal.html#privacy">Privacy Policy</a>
+        <a href="./legal.html#terms">Terms</a>
+        <a href="./legal.html#pricing">Refund Policy</a>
         <a id="footerMailLink" href="mailto:omniqrsmartsolution@gmail.com">omniqrsmartsolution@gmail.com</a>
       </div>
     </div>
@@ -246,6 +532,7 @@
   <script src="./config.js" onerror="this.remove()"></script>
   <script>
     (() => {
+      "use strict";
       const cfg = window.OMNIQR_CONFIG || {};
       const themeKey = cfg.themeKey || "omniqr_theme";
       const supportEmail = cfg.supportEmail || "omniqrsmartsolution@gmail.com";
@@ -253,18 +540,13 @@
       const menuBtn = document.getElementById("menuBtn");
       const nav = document.getElementById("primaryNav");
       const meta = document.getElementById("themeColorMeta");
-      const mail = document.getElementById("footerMailLink");
-      if (mail) { mail.href = `mailto:${supportEmail}`; mail.textContent = supportEmail; }
 
-      document.querySelectorAll("img[data-fallback]").forEach((img) => {
-        img.addEventListener("error", () => {
-          if (img.dataset.fbApplied) {
-            img.closest(".media-frame, .card-thumb")?.style.setProperty("display", "none");
-            return;
-          }
-          img.dataset.fbApplied = "1";
-          img.src = img.dataset.fallback;
-        });
+      ["faqMailLink", "footerMailLink"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && supportEmail) {
+          el.href = `mailto:${supportEmail}`;
+          el.textContent = supportEmail;
+        }
       });
 
       function applyTheme(mode) {
@@ -273,16 +555,24 @@
         if (meta) meta.content = isNight ? "#070f1a" : "#f6f3ec";
         if (themeBtn) themeBtn.textContent = isNight ? "Day" : "Night";
       }
+
       applyTheme(localStorage.getItem(themeKey) || "day");
       themeBtn?.addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "night" ? "day" : "night";
         localStorage.setItem(themeKey, next);
         applyTheme(next);
       });
+
       menuBtn?.addEventListener("click", () => {
         const open = !nav.classList.contains("open");
         nav.classList.toggle("open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
+      });
+      nav?.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+          nav.classList.remove("open");
+          menuBtn?.setAttribute("aria-expanded", "false");
+        });
       });
     })();
   </script>
